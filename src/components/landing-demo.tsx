@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import { planQuickAdd } from "@/lib/quick-add";
 import { NOTE_TYPES } from "@/lib/note-meta";
@@ -20,7 +20,7 @@ export function LandingDemo() {
   const due = plan?.items[0]?.due_at;
 
   return (
-    <section className="mt-20 grid gap-8 md:grid-cols-[1fr_1.1fr] md:items-start">
+    <section className="reveal mt-20 grid gap-8 md:grid-cols-[1fr_1.1fr] md:items-start">
       <div>
         <h2 className="font-display text-3xl font-bold tracking-tight">Type it the way you&apos;d say it.</h2>
         <p className="mt-3 max-w-sm text-ink-soft">
@@ -53,15 +53,15 @@ export function LandingDemo() {
         </div>
       </div>
 
-      <div className="tape rotate-1 rounded-paper border border-line bg-card p-6 pt-8" aria-live="polite">
+      <div className="sway tape rotate-1 rounded-paper border border-line bg-card p-6 pt-8" aria-live="polite">
         {plan ? (
           <>
             <p className="text-sm font-bold text-ink-soft">{type?.label}</p>
             <p className="mt-1 font-display text-2xl font-bold">{plan.title}</p>
             {plan.items.length > 1 ? (
               <ul className="mt-4 space-y-2">
-                {plan.items.map((it, i) => (
-                  <li key={i} className="flex items-center gap-3 border-b border-dashed border-line pb-2 font-semibold">
+                {plan.items.map((it) => (
+                  <li key={it.text} className="land flex items-center gap-3 border-b border-dashed border-line pb-2 font-semibold">
                     <span className="h-5 w-5 shrink-0 rounded border border-edge" aria-hidden />
                     {it.text}
                   </li>

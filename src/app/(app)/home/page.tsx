@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
+import { Morph } from "@/components/page-motion";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
 import { getActivity, getStreak } from "@/lib/home-data";
@@ -73,7 +74,7 @@ export default async function HomePage() {
   const todayMood = activity.wrote_today ? moodInfo(activity.last_mood) : null;
 
   return (
-    <div className="space-y-6">
+    <div className="stagger space-y-6">
       <header>
         <p className="text-sm font-bold text-ink-soft">
           {today ? formatDate(today, { weekday: "long", month: "long", day: "numeric" }) : null}
@@ -114,7 +115,7 @@ export default async function HomePage() {
           <StreakCard streak={streak} />
           <Link
             href="/journal/today"
-            className="flex items-center gap-3 rounded-paper border border-line bg-card p-4 transition hover:border-edge"
+            className="flex items-center gap-3 rounded-paper border border-line lift bg-card p-4 transition hover:border-edge"
           >
             <span className="inline-flex rounded-paper bg-soft p-2.5 text-primary-text">
               {todayMood ? <todayMood.Icon size={24} aria-hidden /> : <UI.journal size={24} aria-hidden />}
@@ -140,15 +141,16 @@ export default async function HomePage() {
           <h2 className="mb-3 font-display text-xl font-bold"> Pinned</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {pinned.map((n) => (
+              <Morph key={n.id} name={`note-${n.id}`}>
               <Link
-                key={n.id}
                 href={`/notes/${n.id}`}
-                className="rounded-paper border border-line p-3 font-bold transition hover:border-edge"
+                className="rounded-paper border lift border-line p-3 font-bold transition hover:border-edge"
                 style={{ background: `color-mix(in oklab, ${n.color} var(--note-mix), var(--card))` }}
               >
                 <Icon name={n.icon} size={18} className="mr-1.5 inline-block align-[-3px]" />
                 {n.title}
               </Link>
+              </Morph>
             ))}
           </div>
         </section>

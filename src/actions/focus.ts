@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { authed } from "@/lib/auth";
+import { pickFind } from "@/lib/finds";
 import type { ActionResult } from "@/lib/types";
 
 const Session = z.object({
@@ -11,12 +12,17 @@ const Session = z.object({
   item_id: z.uuid().nullable(),
 });
 
-export async function saveFocusSession(input: z.infer<typeof Session>): Promise<ActionResult> {
+export async function saveFocusSession(input: z.infer<typeof Session>): Promise<ActionResult<{ found: string | null }>> {
   const parsed = Session.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const { supabase } = await authed();
-  const { error } = await supabase.from("focus_sessions").insert({ ...parsed.data, completed: true });
+  const { data: owned } = await supabase.from("focus_sessions").select("found_item").not("found_item", "is", null);
+  const found = pickFind(parsed.data.duration_min, new Set((owned ?? []).map((s) => s.found_item as string)));
+  const { error } = await supabase
+    .from("focus_sessions")
+    .insert({ ...parsed.data, completed: true, found_item: found });
   if (error) return { ok: false, error: error.message };
   revalidatePath("/home");
-  return { ok: true, data: null };
+  revalidatePath("/focus");
+  return { ok: true, data: { found } };
 }

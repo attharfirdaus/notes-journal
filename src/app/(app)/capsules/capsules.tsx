@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import clsx from "clsx";
@@ -29,28 +29,20 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
   const [now, setNow] = useState(() => Date.now());
   const [creating, setCreating] = useState(false);
   const [reading, setReading] = useState<{ capsule: TimeCapsule; content: string } | null>(null);
-  const [opening, setOpening] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<TimeCapsule | null>(null);
-  const [, start] = useTransition();
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
 
-  const open = (c: TimeCapsule) => {
-    setOpening(c.id);
-    start(async () => {
-      const res = await openCapsule(c.id);
-      // Let the unlock animation play a moment.
-      await new Promise((r) => setTimeout(r, 900));
-      setOpening(null);
-      if (!res.ok) return toast({ icon: Lock, title: "Still locked", body: res.error });
-      celebrate("big");
-      if (prefs.soundEffects) sfx.tada();
-      setReading({ capsule: c, content: res.data.content });
-      router.refresh();
-    });
+  const open = async (c: TimeCapsule) => {
+    const res = await openCapsule(c.id);
+    if (!res.ok) return toast({ icon: Lock, title: "Still locked", body: res.error });
+    celebrate("big");
+    if (prefs.soundEffects) sfx.tada();
+    setReading({ capsule: c, content: res.data.content });
+    router.refresh();
   };
 
   const sealed = capsules.filter((c) => Date.parse(c.open_at) > now);
@@ -71,14 +63,10 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
       {ready.length ? (
         <section>
           <h2 className="mb-3 font-display text-xl font-bold"> Ready to open</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="stagger grid gap-3 sm:grid-cols-2">
             {ready.map((c) => (
-              <motion.div
-                key={c.id}
-                className="rounded-paper border-2 border-primary-text bg-card p-4"
-                animate={!c.opened_at ? { rotate: [0, -1.5, 1.5, -1.5, 0] } : undefined}
-                transition={{ duration: 0.6, repeat: 1, repeatDelay: 2 }}
-              >
+              <div key={c.id}>
+              <div className={clsx("capsule rounded-paper border-2 border-primary-text bg-card p-4", !c.opened_at && "rattle")}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-display text-lg font-bold">{c.title}</p>
@@ -90,23 +78,12 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
                     <Trash2 size={16} />
                   </IconButton>
                 </div>
-                <Button className="mt-3 w-full" onClick={() => open(c)} loading={opening === c.id}>
-                  <AnimatePresence mode="wait">
-                    {opening === c.id ? (
-                      <motion.span
-                        key="o"
-                        initial={{ rotate: 0 }}
-                        animate={{ rotate: [0, -20, 20, 0], scale: [1, 1.3, 1] }}
-                      >
-                        <LockOpen size={16} />
-                      </motion.span>
-                    ) : (
-                      <LockOpen size={16} key="c" />
-                    )}
-                  </AnimatePresence>
+                <Button className="mt-3 w-full" onClick={() => open(c)}>
+                  <LockOpen size={16} />
                   {c.opened_at ? "Read again" : "Open capsule!"}
                 </Button>
-              </motion.div>
+              </div>
+              </div>
             ))}
           </div>
         </section>
@@ -115,7 +92,7 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
       {sealed.length ? (
         <section>
           <h2 className="mb-3 font-display text-xl font-bold"> Sealed</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="stagger grid gap-3 sm:grid-cols-2">
             {sealed.map((c) => {
               const total = Date.parse(c.open_at) - Date.parse(c.created_at);
               const pct = Math.min(1, Math.max(0, (now - Date.parse(c.created_at)) / total));
@@ -143,7 +120,7 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
                       {formatDate(todayInTz(tz, new Date(c.open_at)), { year: "numeric" })}
                     </p>
                     <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-soft">
-                      <div className="h-full rounded-full bg-accent" style={{ width: `${pct * 100}%` }} />
+                      <div className="grow-x h-full rounded-full bg-accent" style={{ width: `${Math.round(pct * 100)}%` }} />
                     </div>
                   </div>
                 </div>
@@ -201,14 +178,13 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
           <Button
             variant="danger"
             className="flex-1"
-            onClick={() =>
-              start(async () => {
-                if (!confirmDelete) return;
-                const res = await deleteCapsule(confirmDelete.id);
-                setConfirmDelete(null);
-                if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
-                router.refresh();
-              })
+            onClick={async () => {
+              if (!confirmDelete) return;
+              const res = await deleteCapsule(confirmDelete.id);
+              setConfirmDelete(null);
+              if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
+              router.refresh();
+            }
             }
           >
             Delete
@@ -282,7 +258,7 @@ function CreateCapsule({
         </label>
         <div>
           <span className="mb-1.5 block text-sm font-bold text-ink-soft">How do you feel right now?</span>
-          <div className="flex gap-2">
+          <div className="stagger flex gap-2">
             {MOODS.map((m) => (
               <button
                 key={m.value}

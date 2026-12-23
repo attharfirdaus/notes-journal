@@ -206,7 +206,7 @@ export function Mascot({
       className="relative shrink-0 cursor-pointer rounded-full"
       style={{ width: size, height: size }}
     >
-      <svg viewBox="0 0 200 200" width={size} height={size} aria-hidden>
+      <svg viewBox="0 0 200 200" width={size} height={size} aria-hidden className={mood === "happy" || mood === "ecstatic" ? "hop" : undefined}>
         {mood === "ecstatic" ? <Sparkles /> : null}
         {mood === "sleepy" ? <Zzz /> : null}
         <g transform={`translate(${100 - 100 * scale} ${200 - 200 * scale}) scale(${scale})`}>

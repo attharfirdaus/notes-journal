@@ -123,6 +123,16 @@ Konsep: satu **Note** adalah sebuah list yang berisi banyak **Item**.
 | STK-3 | Streak freeze (P1): 1 freeze didapat setiap 7 hari streak (maksimal 2 disimpan). Freeze otomatis terpakai untuk menjaga streak jika user melewatkan 1 hari. |
 | STK-4 | Streak dihitung di server (SQL function) agar konsisten dan tidak bisa dimanipulasi dari client. |
 
+### 4.6b Kartu Jurnal, Sticker Album, dan Monthly Recap
+
+| ID | Requirement |
+|---|---|
+| CRD-1 | User memilih mood dulu, lalu ditawari 3 kartu yang cocok dengan mood itu dan memilih satu. Tersedia Shuffle, "See all ten", dan "Just write" (menulis bebas). |
+| CRD-2 | Tahap pertama berisi 10 kartu. Mengganti mood tidak pernah menghapus tulisan, dan mengganti kartu menawarkan untuk menyimpan kata-katanya sebagai halaman biasa. |
+| CRD-3 | Kartu yang selesai menjadi stiker di halaman hari itu dan di Sticker Album. Tidak ada XP, level, atau hukuman. |
+| CRD-4 | Isi kartu juga disimpan sebagai teks di `content`, dibuat ulang oleh server, supaya pencarian dan preview tetap bekerja. |
+| RCP-1 | Monthly Recap merangkum satu bulan dari data yang sudah ada: hari menulis, mood, perasaan, stiker, focus, dan satu halaman untuk dibaca ulang. |
+
 ### 4.7 Tema & Suasana (P0)
 
 | ID | Requirement |
@@ -160,6 +170,7 @@ Konsep: satu **Note** adalah sebuah list yang berisi banyak **Item**.
 | FOC-2 | Ambient sound **dihasilkan di browser via Web Audio API** (white/pink/brown noise, rain, dan wind dari noise yang difilter). Tidak ada file audio sehingga tidak ada isu lisensi dan bandwidth. Tersedia mixer volume per layer. |
 | FOC-3 | Selesai 1 sesi → maskot bereaksi, dan sesi dicatat (`focus_sessions`) untuk statistik harian. |
 | FOC-4 | Timer tetap akurat saat tab di background (berbasis timestamp, bukan `setInterval` counter), dan memunculkan notifikasi ketika selesai. |
+| FOC-5 | Expedition: selama sesi focus, maskot pergi dan pulang membawa satu dari 16 benda. Tempatnya ditentukan durasi sesi (minimal 10, 25, atau 45 menit), dengan peluang kecil benda langka. Benda yang belum dimiliki didahulukan. |
 
 > Lofi music tidak masuk v1. Musik lofi membutuhkan aset berlisensi, dan saya tidak akan menambahkan file audio yang lisensinya belum jelas.
 
@@ -208,7 +219,9 @@ Anda tidak memilih XP & badge, jadi sistem level tidak saya buat. Yang tetap ada
 /notes/[id]       Detail note + items
 /categories       Kelola kategori
 /journal          Timeline/kalender jurnal
-/journal/[date]   Editor jurnal + mood
+/journal/[date]   Editor jurnal + mood + kartu
+/journal/stickers Sticker album
+/journal/recap    Monthly recap
 /pixels           Year in Pixels
 /capsules         Time capsule
 /focus            Focus timer + ambient mixer
@@ -268,9 +281,9 @@ reminders         id, user_id, item_id, fire_at, status('pending'|'sent'|'cancel
 notifications     id, user_id, title, body, link, read_at, created_at
 push_subscriptions id, user_id, endpoint UNIQUE, p256dh, auth, user_agent
 journal_entries   id, user_id, entry_date date, content, mood smallint(1-5),
-                  feelings text[], prompt, created_at, updated_at   UNIQUE(user_id, entry_date)
+                  feelings text[], prompt, card, card_data(jsonb), created_at, updated_at   UNIQUE(user_id, entry_date)
 streak_freezes    user_id, available, used_dates date[]
-focus_sessions    id, user_id, item_id?, started_at, duration_min, completed
+focus_sessions    id, user_id, item_id?, started_at, duration_min, completed, found_item
 time_capsules     id, user_id, title, content, open_at, opened_at, created_at
 message_history   user_id, message_id, shown_at
 ```

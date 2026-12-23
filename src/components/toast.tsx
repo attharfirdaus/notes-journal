@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import Link from "@/components/link";
 import type { LucideIcon } from "lucide-react";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -14,7 +14,8 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+/** Root client provider: toasts, and one place where every `motion` animation learns about "Reduce motion". */
+export function ToastProvider({ children, reduceMotion }: { children: ReactNode; reduceMotion: boolean }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const next = useRef(1);
 
@@ -30,11 +31,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const api = useMemo(() => ({ toast }), [toast]);
 
   return (
+    <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
     <ToastContext.Provider value={api}>
       {children}
       <div
         aria-live="polite"
         // Bottom of the screen, clear of the page title: above the tab bar on a phone, bottom right on a desktop.
+        style={{ viewTransitionName: "toasts" }}
         className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-3 md:bottom-4 md:items-end md:px-4"
       >
         <AnimatePresence>
@@ -81,5 +84,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         </AnimatePresence>
       </div>
     </ToastContext.Provider>
+    </MotionConfig>
   );
 }

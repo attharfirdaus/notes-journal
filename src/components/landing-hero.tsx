@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useState } from "react";
 import { Mascot } from "./mascot";
 import type { PetMood, PetStage } from "@/lib/pet";
@@ -17,7 +17,7 @@ export function LandingHero() {
   const c = CYCLE[i % CYCLE.length];
   return (
     <section className="grid items-end gap-10 pt-8 md:grid-cols-[1.35fr_1fr] md:pt-14">
-      <div>
+      <div className="stagger">
         <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">
           Keep it close.
           <br />

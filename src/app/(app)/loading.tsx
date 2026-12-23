@@ -17,11 +17,12 @@ import {
 //
 // The router commits the new URL before showing the fallback, so the pathname
 // tells us which skeleton to draw.
-const ROUTES: [RegExp, () => React.ReactElement][] = [
+const ROUTES: [RegExp, (props: { slug?: string }) => React.ReactElement][] = [
   [/^\/home$/, HomeSkeleton],
   [/^\/notes$/, NotesSkeleton],
   [/^\/notes\/[^/]+$/, NoteDetailSkeleton],
   [/^\/journal$/, JournalSkeleton],
+  [/^\/journal\/(stickers|recap)$/, PageSkeleton],
   [/^\/journal\/[^/]+$/, JournalEntrySkeleton],
   [/^\/focus$/, FocusSkeleton],
   [/^\/pixels$/, PixelsSkeleton],
@@ -34,5 +35,5 @@ const ROUTES: [RegExp, () => React.ReactElement][] = [
 export default function Loading() {
   const pathname = usePathname();
   const Skeleton = ROUTES.find(([re]) => re.test(pathname))?.[1] ?? PageSkeleton;
-  return <Skeleton />;
+  return <Skeleton slug={pathname.split("/").at(-1)} />;
 }

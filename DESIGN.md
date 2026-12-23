@@ -6,7 +6,7 @@ Dipilih pemilik produk pada 2026-11-14 (opsi A dari audit antislop 001).
 
 Keepsake adalah buku tempel kenangan: tempat menyimpan daftar, rencana, dan perasaan seperti orang menempel tiket dan catatan di album. Nadanya hangat, personal, sedikit jenaka. Maskot tupai (bawaan bernama Pip) menyimpan biji ek, seperti pengguna menyimpan hal kecil yang berarti.
 
-Design Read: aplikasi catatan dan jurnal pribadi untuk pengguna perorangan, dengan bahasa visual buku tempel kertas. Dial: ENERGY 2 / RHYTHM 2 / MOTION 1.
+Design Read: aplikasi catatan dan jurnal pribadi untuk pengguna perorangan, dengan bahasa visual buku tempel kertas. Dial: ENERGY 2 / RHYTHM 2 / MOTION 3.
 
 ## Keputusan dan alasannya
 
@@ -17,6 +17,13 @@ Design Read: aplikasi catatan dan jurnal pribadi untuk pengguna perorangan, deng
 - **Warna.** Lima tema tetap ada (fitur pengguna). Tiap tema: latar kertas, satu warna utama untuk tombol utama, satu aksen untuk pita. Teks dan ikon berwarna memakai `primary-text`, versi gelap dari warna utama yang lolos 4.5:1. Merah bahaya satu token (`danger`).
 - **Bentuk.** Kertas 6px (kartu, input, modal). Tombol 10px. Pil penuh hanya untuk chip dan label, seperti stiker.
 - **Tombol utama "stempel".** Bayangan keras 4px yang turun saat ditekan, hanya di tombol utama. Alasannya: rasa menekan stempel, satu gestur taktil.
-- **Gerak.** Hover hanya mengubah warna garis. Maskot bernapas dan berkedip karena ia tokoh, dan bisa dimatikan lewat "Reduce motion". Confetti hanya sebagai umpan balik saat menyelesaikan sesuatu. Partikel latar mati secara bawaan; pengguna boleh menyalakannya.
+- **Gerak.** MOTION 3 dipilih pemilik repo (Desember 2026). Setiap gerak punya alasan:
+  - Ganti halaman bergeser ke kiri saat masuk lebih dalam dan ke kanan saat kembali, supaya arah navigasi terasa. Kartu catatan dan halaman jurnal membesar menjadi halaman yang dibuka.
+  - Isi halaman muncul berurutan seperti ditempel satu per satu; bagian di bawah layar muncul saat digulir. Kartu jurnal dibagikan seperti kartu sungguhan, stiker ditekan ke kertas.
+  - Gerak terus-menerus hanya untuk benda buku tempel dan tokoh: stiker, maskot, api streak, kapsul yang siap dibuka, ikon keadaan kosong, dan lingkaran timer yang bernapas.
+  - Semua berhenti lewat "Reduce motion" di Settings, setelan sistem, atau tombol "Pause animations" di halaman depan. Teks yang sedang ditulis pengguna tidak pernah bergerak.
+  - Perjalanan maskot di Focus adalah buku pop-up 3D: pohon berdiri saat didekati dan terlipat setelah lewat. Semua bentuk dibuat dari kode dengan warna tema, tanpa berkas model. Tanpa WebGL atau dengan "Reduce motion", yang tampil adalah jalur 2D.
+  - Confetti hanya sebagai umpan balik saat menyelesaikan sesuatu. Partikel latar di dalam aplikasi mati secara bawaan; halaman depan memakai daun.
 - **Ikon.** Tetap Lucide. Alasannya: 70 lebih kunci ikon tersimpan di data pengguna (ikon note dan kategori), jadi mengganti pustaka berarti migrasi data. Ikon "sparkles" tidak lagi dipakai sebagai tanda fitur.
 - **Logo.** Nama "Keepsake" dalam Fraunces. Belum ada logo gambar; ini penanda teks sampai pemilik memutuskan.
+- **Stiker dan benda temuan.** SVG gambar sendiri dengan garis cokelat tua dan warna datar, sama dengan maskot. Tiap gambar mewakili isi kartu atau benda yang dibawa pulang. Warnanya tetap di semua tema, karena stiker adalah benda yang ditempel, bukan bagian dari antarmuka.

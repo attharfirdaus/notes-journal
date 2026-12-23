@@ -69,7 +69,7 @@ export function AppNav() {
     <>
       <ServiceWorker />
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-line bg-card p-4 md:flex">
+      <aside style={{ viewTransitionName: "sidebar" }} className="nav-icons sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-line bg-card p-4 md:flex">
         <Link href="/home" className="mb-4 px-3 text-[1.7rem]">
           <Wordmark />
         </Link>
@@ -92,7 +92,7 @@ export function AppNav() {
                   transition={{ type: "spring", stiffness: 500, damping: 38 }}
                 />
               ) : null}
-              <Icon size={20} className="relative" />
+              <Icon size={20} className={clsx("relative", active && "pop-in")} />
               <span className="relative flex-1">{item.label}</span>
               <NavSpinner className="relative" />
             </Link>
@@ -106,7 +106,7 @@ export function AppNav() {
       {/* Mobile top bar */}
       <header
         className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-line bg-card px-4 md:hidden"
-        style={{ paddingTop: "env(safe-area-inset-top)", height: "calc(3.5rem + env(safe-area-inset-top))" }}
+        style={{ viewTransitionName: "top-bar", paddingTop: "env(safe-area-inset-top)", height: "calc(3.5rem + env(safe-area-inset-top))" }}
       >
         <Link href="/home" className="inline-flex min-h-11 items-center text-2xl">
           <Wordmark />
@@ -116,8 +116,8 @@ export function AppNav() {
 
       {/* Mobile bottom nav */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card px-2 pt-1.5 md:hidden"
-        style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
+        className="nav-icons fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card px-2 pt-1.5 md:hidden"
+        style={{ viewTransitionName: "tab-bar", paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
         aria-label="Main"
       >
         <ul className="flex items-center justify-around">
@@ -136,7 +136,7 @@ export function AppNav() {
                   {active ? (
                     <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-paper border border-line bg-soft" />
                   ) : null}
-                  <Icon size={22} className="relative" />
+                  <Icon size={22} className={clsx("relative", active && "pop-in")} />
                   <span className="relative">{item.label}</span>
                   {/* Out of flow so it can never shift the label off centre. */}
                   <NavSpinner className="absolute right-1 top-1 h-2.5 w-2.5" />

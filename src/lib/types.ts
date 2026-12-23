@@ -1,3 +1,5 @@
+import type { CardData } from "./cards";
+
 // Row shapes mirroring supabase/migrations. Kept by hand; update both together.
 
 export type ThemeId = "sunny" | "ocean" | "forest" | "candy" | "midnight";
@@ -82,6 +84,8 @@ export type JournalEntry = {
   mood: number | null;
   feelings: string[];
   prompt: string | null;
+  card: string | null;
+  card_data: CardData | null;
   counts_for_streak: boolean;
   updated_at: string;
 };

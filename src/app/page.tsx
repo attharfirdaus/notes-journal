@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/link";
+import { PauseMotion } from "@/components/page-motion";
+import { VibeBackground } from "@/components/vibe-background";
 import { LandingDemo } from "@/components/landing-demo";
 import { LandingHero } from "@/components/landing-hero";
 import { Wordmark } from "@/components/wordmark";
@@ -15,7 +17,12 @@ const ALSO: [string, string][] = [
 export default async function Landing({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
   return (
-    <div className="mx-auto max-w-5xl px-5">
+    <>
+    {/* Faint, because it falls behind body copy. */}
+    <div className="opacity-35">
+      <VibeBackground vibe="leaves" />
+    </div>
+    <div className="relative z-10 mx-auto max-w-5xl px-5">
       <header className="flex items-center justify-between py-5">
         <Wordmark className="text-3xl" />
         <nav className="flex items-center gap-1" aria-label="Account">
@@ -38,7 +45,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
         <LandingHero />
         <LandingDemo />
 
-        <section className="mt-24 grid gap-x-12 gap-y-10 md:grid-cols-[1.2fr_1fr]">
+        <section className="stagger mt-24 grid gap-x-12 gap-y-10 md:grid-cols-[1.2fr_1fr]">
           <div>
             <h2 className="font-display text-3xl font-bold tracking-tight">Lists that remember their deadlines.</h2>
             <p className="mt-3 text-lg text-ink-soft">
@@ -58,7 +65,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
 
         <section className="mt-20 border-t border-line pt-10">
           <h2 className="hand text-ink-soft">also in the box</h2>
-          <dl className="mt-4 grid gap-x-12 gap-y-5 sm:grid-cols-2">
+          <dl className="stagger mt-4 grid gap-x-12 gap-y-5 sm:grid-cols-2">
             {ALSO.map(([term, detail]) => (
               <div key={term}>
                 <dt className="font-bold">{term}</dt>
@@ -68,7 +75,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
           </dl>
         </section>
 
-        <section className="mt-20 max-w-xl">
+        <section className="reveal mt-20 max-w-xl">
           <p className="text-lg">
             Keepsake is free. Your notes and journal belong to your account, and you can delete all of it from Settings
             whenever you want.
@@ -84,6 +91,7 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 text-sm text-ink-soft">
         <span>Keepsake</span>
+        <PauseMotion />
         <nav className="flex gap-4" aria-label="Legal">
           <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
             Privacy
@@ -94,5 +102,6 @@ export default async function Landing({ searchParams }: PageProps<"/">) {
         </nav>
       </footer>
     </div>
+    </>
   );
 }

@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
       </head>
       <body className="min-h-full">
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider reduceMotion={profile?.reduce_motion ?? false}>{children}</ToastProvider>
       </body>
     </html>
   );

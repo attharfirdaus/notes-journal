@@ -78,7 +78,7 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
   const [pet, setPet] = useState(p.pet_name);
 
   return (
-    <div className="space-y-5">
+    <div className="stagger space-y-5">
       <Section title="You & your sidekick" icon={Squirrel}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
@@ -124,7 +124,7 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
       </Section>
 
       <Section title="Look & feel" icon={Palette}>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
           {THEMES.map((t) => (
             <button
               key={t.id}
@@ -306,12 +306,12 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
                 >
                   Send test
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => void push.unsubscribe()} loading={push.busy}>
+                <Button size="sm" variant="ghost" onClick={push.unsubscribe} loading={push.busy}>
                   Turn off
                 </Button>
               </>
             ) : push.state === "default" ? (
-              <Button size="sm" onClick={() => void push.subscribe()} loading={push.busy}>
+              <Button size="sm" onClick={push.subscribe} loading={push.busy}>
                 Turn on
               </Button>
             ) : null}

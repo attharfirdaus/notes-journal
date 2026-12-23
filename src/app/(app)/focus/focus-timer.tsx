@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotionConfig } from "motion/react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import {
   AlarmClock,
@@ -16,11 +16,37 @@ import {
 } from "lucide-react";
 import { saveFocusSession } from "@/actions/focus";
 import { Mascot } from "@/components/mascot";
+import { FindArt } from "@/components/sticker-art";
 import { Button, IconButton, Segmented } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { AmbientEngine, LAYERS, type LayerId } from "@/lib/ambient";
+import { findByKey, MIN_TRIP_MINUTES, placeFor, PLACES, type Find } from "@/lib/finds";
 import { celebrate } from "@/lib/fx";
 import type { PetMood, PetStage } from "@/lib/pet";
+
+// three.js is large, so it is fetched when a trip starts and not with the page.
+const TripScene = lazy(() => import("./trip-scene"));
+
+let webgl: boolean | undefined;
+function hasWebgl() {
+  if (webgl === undefined) {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    webgl = gl !== null;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return webgl;
+}
+
+/** If the 3D scene can't load or draw, the flat trail takes over and the timer keeps going. */
+class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 type Mode = "focus" | "short" | "long";
 type Durations = Record<Mode, number>;
@@ -35,6 +61,25 @@ const MODE_META: Record<Mode, { label: string; color: string; line: string }> = 
 function fmt(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Out to the trees by half time, home again at the end. */
+function Trail({ progress, children }: { progress: number; children: ReactNode }) {
+  const p = Math.max(0, Math.min(1, progress));
+  const out = p < 0.5 ? p * 2 : 2 - p * 2;
+  return (
+    <div className="relative mb-2 h-20">
+      <div aria-hidden className="absolute inset-x-2 bottom-2 border-b-2 border-dashed border-edge" />
+      <svg viewBox="0 0 60 60" className="absolute bottom-2 right-0 h-16 w-16" aria-hidden>
+        <path d="M18 60 V46 M42 60 V44" stroke="#8B5E34" strokeWidth={5} />
+        <path d="M18 14 L32 48 H4Z" fill="#5F9E63" />
+        <path d="M42 4 L58 46 H26Z" fill="#74B276" />
+      </svg>
+      <div className="absolute bottom-1" style={{ left: `calc((100% - 7rem) * ${out})` }}>
+        <div className={p < 0.5 ? undefined : "-scale-x-100"}>{children}</div>
+      </div>
+    </div>
+  );
 }
 
 export function FocusTimer({
@@ -57,6 +102,7 @@ export function FocusTimer({
   const [round, setRound] = useState(0);
   const [minutesToday, setMinutesToday] = useState(focusToday);
   const [justFinished, setJustFinished] = useState(false);
+  const [found, setFound] = useState<Find | null>(null);
   const [volumes, setVolumes] = useState<Record<LayerId, number>>({ rain: 0, wind: 0, brown: 0, pink: 0, white: 0 });
   const [soundOn, setSoundOn] = useState(false);
   const engine = useRef<AmbientEngine | null>(null);
@@ -113,6 +159,7 @@ export function FocusTimer({
         item_id: null,
       });
       if (!res.ok) toast({ icon: TriangleAlert, title: "Session not saved", body: res.error });
+      else setFound(findByKey(res.data.found));
       const nextMode: Mode = (round + 1) % 4 === 0 ? "long" : "short";
       setMode(nextMode);
       setRemaining(durations[nextMode] * 60000);
@@ -123,6 +170,8 @@ export function FocusTimer({
       }
       // Break selesai langsung lanjut ke sesi focus berikutnya.
       setMode("focus");
+      setFound(null);
+      setJustFinished(false);
       setRemaining(durations.focus * 60000);
       setEndsAt(Date.now() + durations.focus * 60000);
       setStartedAt(new Date().toISOString());
@@ -151,6 +200,7 @@ export function FocusTimer({
   const toggle = () => {
     ensureEngine();
     setJustFinished(false);
+    if (mode === "focus") setFound(null);
     if (running) {
       setRemaining(endsAt - Date.now());
       setEndsAt(null);
@@ -193,6 +243,16 @@ export function FocusTimer({
   };
 
   const progress = 1 - remaining / total;
+  const place = placeFor(durations.focus);
+  const onTrip = mode === "focus" && place !== null && (running || (startedAt !== null && remaining > 0));
+  const reduced = useReducedMotionConfig();
+  const home = !onTrip && place !== null && (justFinished || found !== null);
+  const in3d = (onTrip || home) && !reduced && hasWebgl();
+  const flatTrip = onTrip ? (
+    <Trail progress={progress}>
+      <Mascot stage={stage} mood={running ? "happy" : "neutral"} size={64} label={petName} />
+    </Trail>
+  ) : null;
   const R = 108;
   const C = 2 * Math.PI * R;
 
@@ -208,7 +268,7 @@ export function FocusTimer({
           />
         </div>
 
-        <div className="relative my-6 h-64 w-64">
+        <div className={clsx("relative my-6 h-64 w-64", running && "breathe")}>
           <svg viewBox="0 0 240 240" className="h-full w-full -rotate-90" aria-hidden>
             <circle cx={120} cy={120} r={R} fill="none" stroke="var(--soft)" strokeWidth={16} />
             <motion.circle
@@ -220,6 +280,7 @@ export function FocusTimer({
               strokeWidth={16}
               strokeLinecap="round"
               strokeDasharray={C}
+              initial={{ strokeDashoffset: C }}
               animate={{ strokeDashoffset: C * (1 - Math.max(0, Math.min(1, progress))) }}
               transition={{ duration: 0.3, ease: "linear" }}
             />
@@ -257,24 +318,55 @@ export function FocusTimer({
 
         <p className="mt-4 text-center text-sm text-ink-soft">{MODE_META[mode].line}</p>
 
-        <div className="mt-5 flex w-full items-center gap-3 rounded-paper bg-soft p-3">
-          <Mascot stage={stage} mood={running ? "happy" : justFinished ? "ecstatic" : mood} size={70} label={petName} />
-          <div className="text-sm">
-            <p className="font-bold">
-              Today: {minutesToday} min · {round} session{round === 1 ? "" : "s"}
-            </p>
-            <p className="text-ink-soft">
-              {running
-                ? `${petName} is focusing with you…`
-                : justFinished
-                  ? `${petName} cheers! `
-                  : `${petName} is ready when you are.`}
-            </p>
+        <div className="mt-5 w-full rounded-paper bg-soft p-3">
+          {in3d && place ? (
+            <SceneBoundary fallback={flatTrip}>
+              <div className="relative mb-3 h-56 overflow-hidden rounded-paper sm:h-64">
+                <Suspense fallback={<div className="flex h-full flex-col justify-end">{flatTrip}</div>}>
+                  <TripScene
+                    endsAt={endsAt}
+                    remaining={remaining}
+                    total={durations.focus * 60000}
+                    place={place}
+                    stage={stage}
+                    home={home}
+                    find={found?.key ?? null}
+                  />
+                </Suspense>
+              </div>
+            </SceneBoundary>
+          ) : (
+            flatTrip
+          )}
+          <div className="flex items-center gap-3">
+            {onTrip || (in3d && !found) ? null : found ? (
+              <FindArt item={found.key} size={70} className="shrink-0" />
+            ) : (
+              <Mascot stage={stage} mood={running ? "happy" : justFinished ? "ecstatic" : mood} size={70} label={petName} />
+            )}
+            <div className="min-w-0 text-sm">
+              <p className="font-bold" aria-live="polite">
+                {onTrip
+                  ? progress < 0.5
+                    ? `${petName} is off to the ${PLACES[place].name.toLowerCase()}`
+                    : `${petName} is on the way back`
+                  : found
+                    ? `${petName} is back with something: ${found.name.toLowerCase()}!`
+                    : mode === "focus"
+                      ? place
+                        ? `${petName} is packed for the ${PLACES[place].name.toLowerCase()}.`
+                        : `${petName} needs ${MIN_TRIP_MINUTES} minutes or more for a trip.`
+                      : `${petName} is taking a break with you.`}
+              </p>
+              <p className="text-ink-soft">
+                Today: {minutesToday} min · {round} session{round === 1 ? "" : "s"}
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="space-y-5">
+      <div className="stagger space-y-5">
         <section className="rounded-paper border border-line bg-card p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold"> Ambience</h2>

@@ -1,13 +1,13 @@
 "use client";
 
-import { motion } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MOODS, moodInfo } from "@/lib/journal";
+import { moodInfo } from "@/lib/journal";
 import { plainSnippet } from "@/lib/markdown";
 import { formatDate } from "@/lib/time";
+import { MoodMix } from "@/components/mood-mix";
 import { IconButton } from "@/components/ui";
 
 type Pixel = { date: string; mood: number | null; snippet: string };
@@ -42,7 +42,7 @@ export function PixelsGrid({
         <IconButton
           label="Previous year"
           disabled={year <= minYear}
-          onClick={() => router.push(`/pixels?year=${year - 1}`)}
+          onClick={async () => router.push(`/pixels?year=${year - 1}`)}
         >
           <ChevronLeft />
         </IconButton>
@@ -50,14 +50,14 @@ export function PixelsGrid({
         <IconButton
           label="Next year"
           disabled={year >= maxYear}
-          onClick={() => router.push(`/pixels?year=${year + 1}`)}
+          onClick={async () => router.push(`/pixels?year=${year + 1}`)}
         >
           <ChevronRight />
         </IconButton>
       </div>
 
       <div className="rounded-paper border border-line bg-card p-3 sm:p-5">
-        <div className="grid gap-[3px] sm:gap-1" style={{ gridTemplateColumns: "1.5rem repeat(12, minmax(0, 1fr))" }}>
+        <div key={year} className="wave grid gap-[3px] sm:gap-1" style={{ gridTemplateColumns: "1.5rem repeat(12, minmax(0, 1fr))" }}>
           <div />
           {MONTHS.map((m, i) => (
             <div key={i} className="text-center text-xs font-black text-ink-soft">
@@ -86,28 +86,7 @@ export function PixelsGrid({
 
       <div className="rounded-paper border border-line bg-card p-4">
         <h3 className="mb-3 font-display text-lg font-bold">Mood mix {withMood ? `· ${withMood} days` : ""}</h3>
-        <div className="space-y-2">
-          {[...MOODS].reverse().map((m) => {
-            const n = counts.get(m.value) ?? 0;
-            return (
-              <div key={m.value} className="flex items-center gap-2">
-                <span className="flex w-24 shrink-0 items-center gap-1.5 text-sm font-bold">
-                  <m.Icon size={15} aria-hidden /> {m.label}
-                </span>
-                <div className="h-4 flex-1 overflow-hidden rounded-full bg-soft">
-                  <motion.div
-                    className="h-full rounded-full"
-                    style={{ background: m.color }}
-                    initial={{ width: 0 }}
-                    animate={{ width: withMood ? `${(n / withMood) * 100}%` : 0 }}
-                    transition={{ type: "spring", stiffness: 80, damping: 18 }}
-                  />
-                </div>
-                <span className="w-8 text-right text-sm font-bold text-ink-soft">{n}</span>
-              </div>
-            );
-          })}
-        </div>
+        <MoodMix counts={counts} />
       </div>
     </div>
   );
@@ -142,7 +121,8 @@ function Row({
           background: mood ? mood.color : entry ? "var(--line)" : "var(--soft)",
           outline: date === today ? "2px solid var(--primary)" : undefined,
           opacity: future ? 0.35 : 1,
-        };
+          "--i": m + day / 2,
+        } as React.CSSProperties;
         const cls =
           "block aspect-square w-full rounded-[4px] sm:rounded-md transition hover:scale-125 hover:z-10 relative";
         if (future) return <div key={m} className={cls} style={style} />;
