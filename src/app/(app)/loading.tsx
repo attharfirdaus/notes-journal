@@ -22,6 +22,7 @@ const ROUTES: [RegExp, () => React.ReactElement][] = [
   [/^\/notes$/, NotesSkeleton],
   [/^\/notes\/[^/]+$/, NoteDetailSkeleton],
   [/^\/journal$/, JournalSkeleton],
+  [/^\/journal\/(stickers|recap)$/, PageSkeleton],
   [/^\/journal\/[^/]+$/, JournalEntrySkeleton],
   [/^\/focus$/, FocusSkeleton],
   [/^\/pixels$/, PixelsSkeleton],

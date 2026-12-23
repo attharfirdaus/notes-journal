@@ -1,13 +1,13 @@
 "use client";
 
-import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MOODS, moodInfo } from "@/lib/journal";
+import { moodInfo } from "@/lib/journal";
 import { plainSnippet } from "@/lib/markdown";
 import { formatDate } from "@/lib/time";
+import { MoodMix } from "@/components/mood-mix";
 import { IconButton } from "@/components/ui";
 
 type Pixel = { date: string; mood: number | null; snippet: string };
@@ -86,28 +86,7 @@ export function PixelsGrid({
 
       <div className="rounded-paper border border-line bg-card p-4">
         <h3 className="mb-3 font-display text-lg font-bold">Mood mix {withMood ? `· ${withMood} days` : ""}</h3>
-        <div className="space-y-2">
-          {[...MOODS].reverse().map((m) => {
-            const n = counts.get(m.value) ?? 0;
-            return (
-              <div key={m.value} className="flex items-center gap-2">
-                <span className="flex w-24 shrink-0 items-center gap-1.5 text-sm font-bold">
-                  <m.Icon size={15} aria-hidden /> {m.label}
-                </span>
-                <div className="h-4 flex-1 overflow-hidden rounded-full bg-soft">
-                  <motion.div
-                    className="h-full rounded-full"
-                    style={{ background: m.color }}
-                    initial={{ width: 0 }}
-                    animate={{ width: withMood ? `${(n / withMood) * 100}%` : 0 }}
-                    transition={{ type: "spring", stiffness: 80, damping: 18 }}
-                  />
-                </div>
-                <span className="w-8 text-right text-sm font-bold text-ink-soft">{n}</span>
-              </div>
-            );
-          })}
-        </div>
+        <MoodMix counts={counts} />
       </div>
     </div>
   );

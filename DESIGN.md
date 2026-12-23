@@ -20,3 +20,4 @@ Design Read: aplikasi catatan dan jurnal pribadi untuk pengguna perorangan, deng
 - **Gerak.** Hover hanya mengubah warna garis. Maskot bernapas dan berkedip karena ia tokoh, dan bisa dimatikan lewat "Reduce motion". Confetti hanya sebagai umpan balik saat menyelesaikan sesuatu. Partikel latar mati secara bawaan; pengguna boleh menyalakannya.
 - **Ikon.** Tetap Lucide. Alasannya: 70 lebih kunci ikon tersimpan di data pengguna (ikon note dan kategori), jadi mengganti pustaka berarti migrasi data. Ikon "sparkles" tidak lagi dipakai sebagai tanda fitur.
 - **Logo.** Nama "Keepsake" dalam Fraunces. Belum ada logo gambar; ini penanda teks sampai pemilik memutuskan.
+- **Stiker dan benda temuan.** SVG gambar sendiri dengan garis cokelat tua dan warna datar, sama dengan maskot. Tiap gambar mewakili isi kartu atau benda yang dibawa pulang. Warnanya tetap di semua tema, karena stiker adalah benda yang ditempel, bukan bagian dari antarmuka.

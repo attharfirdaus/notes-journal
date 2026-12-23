@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
+import { cardPreview, isCardKey } from "@/lib/cards";
 import { getStreak } from "@/lib/home-data";
 import { moodInfo } from "@/lib/journal";
 import { plainSnippet } from "@/lib/markdown";
 import { formatDate, todayInTz } from "@/lib/time";
 import type { JournalEntry } from "@/lib/types";
+import { Sticker } from "@/components/sticker-art";
 import { StreakCard } from "@/components/streak-card";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { JournalCalendar } from "./journal-calendar";
 import { JournalFilters } from "./journal-filters";
-import { Flame, PenLine } from "lucide-react";
+import { CalendarHeart, Flame, PenLine, StickyNote } from "lucide-react";
 
 export const metadata: Metadata = { title: "Journal" };
 
@@ -24,7 +26,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
   const supabase = await createClient();
   let query = supabase
     .from("journal_entries")
-    .select("id,entry_date,content,mood,feelings,prompt,counts_for_streak,updated_at")
+    .select("id,entry_date,content,mood,feelings,prompt,card,card_data,counts_for_streak,updated_at")
     .order("entry_date", { ascending: false })
     .limit(view === "calendar" ? 400 : 100);
   if (q) query = query.ilike("content", `%${q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`);
@@ -32,9 +34,10 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
 
   // The profile is only needed for the time zone further down, so it goes out
   // together with the entries instead of ahead of them.
-  const [profile, { data }, streak] = await Promise.all([requireProfile(), query, getStreak()]);
+  const [profile, { data, error }, streak] = await Promise.all([requireProfile(), query, getStreak()]);
+  if (error) throw new Error(error.message);
   const today = todayInTz(profile.timezone);
-  const entries = (data ?? []) as JournalEntry[];
+  const entries = data as JournalEntry[];
   const wroteToday = entries.some((e) => e.entry_date === today) || streak.wrote_today;
 
   return (
@@ -50,6 +53,20 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
 
       <div className="mb-5">
         <StreakCard streak={streak} />
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {[
+            { href: "/journal/stickers", label: "Sticker album", Icon: StickyNote },
+            { href: "/journal/recap", label: "Monthly recap", Icon: CalendarHeart },
+          ].map(({ href, label, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-paper border border-line bg-card px-3 py-2 font-bold transition hover:border-edge"
+            >
+              <Icon size={18} className="shrink-0 text-primary-text" aria-hidden /> {label}
+            </Link>
+          ))}
+        </div>
       </div>
 
       <JournalFilters q={q} mood={mood} view={view} />
@@ -105,7 +122,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
                       ) : null}
                     </span>
                     <span className="mt-0.5 line-clamp-2 block text-sm text-ink-soft">
-                      {plainSnippet(e.content) || <em>Just a mood today.</em>}
+                      {plainSnippet(e.card ? cardPreview(e.content) : e.content) || <em>Just a mood today.</em>}
                     </span>
                     {e.feelings.length ? (
                       <span className="mt-1.5 flex flex-wrap gap-1">
@@ -117,6 +134,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
                       </span>
                     ) : null}
                   </span>
+                  {isCardKey(e.card) && e.card_data?.done ? <Sticker card={e.card} size={48} className="shrink-0 rotate-6" /> : null}
                 </Link>
               </li>
             );

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
 import { todayInTz } from "@/lib/time";
+import type { CardData } from "@/lib/cards";
 import type { JournalEntry } from "@/lib/types";
 import { JournalEditor } from "./journal-editor";
 
@@ -19,13 +20,24 @@ export default async function JournalEntryPage({ params }: PageProps<"/journal/[
   // time zone is known, but the entry for a concrete date can be read straight
   // away, so both go out at once. "today" and malformed dates redirect below
   // and never need the query.
-  const [profile, entry] = await Promise.all([
+  const [profile, entry, letter] = await Promise.all([
     requireProfile(),
     isDate
       ? supabase
           .from("journal_entries")
-          .select("id,entry_date,content,mood,feelings,prompt,counts_for_streak,updated_at")
+          .select("id,entry_date,content,mood,feelings,prompt,card,card_data,counts_for_streak,updated_at")
           .eq("entry_date", date)
+          .maybeSingle()
+      : null,
+    isDate
+      ? supabase
+          .from("journal_entries")
+          .select("card_data")
+          .eq("card", "chain_letter")
+          .eq("card_data->>done", "true")
+          .lt("entry_date", date)
+          .order("entry_date", { ascending: false })
+          .limit(1)
           .maybeSingle()
       : null,
   ]);
@@ -35,5 +47,16 @@ export default async function JournalEntryPage({ params }: PageProps<"/journal/[
   if (!isDate) notFound();
   if (date > today) redirect(`/journal/${today}`);
 
-  return <JournalEditor key={date} date={date} today={today} entry={(entry?.data as JournalEntry | null) ?? null} />;
+  // Showing a blank page here would invite someone to write over the real one.
+  if (entry?.error) throw new Error(entry.error.message);
+
+  return (
+    <JournalEditor
+      key={date}
+      date={date}
+      today={today}
+      entry={(entry?.data as JournalEntry | null) ?? null}
+      pastQuestion={(letter?.data?.card_data as CardData | undefined)?.fields.question ?? null}
+    />
+  );
 }

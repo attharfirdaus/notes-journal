@@ -19,6 +19,7 @@ Spesifikasi produk ada di [`docs/PRD.md`](docs/PRD.md).
 
 1. Buat project baru di [supabase.com](https://supabase.com). Region yang dekat dengan user (misalnya Singapore) memberi latency terendah.
 2. Buka **SQL Editor**, paste seluruh isi [`supabase/migrations/20260926000000_init.sql`](supabase/migrations/20260926000000_init.sql), lalu **Run**.
+   Ulangi untuk setiap file lain di [`supabase/migrations/`](supabase/migrations), berurutan menurut tanggal di nama file. Saat memperbarui app, jalankan file yang baru **sebelum** deploy.
 3. Buka **Project Settings → API** dan catat tiga nilai ini:
    - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
    - `anon` / publishable key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`

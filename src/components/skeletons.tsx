@@ -207,15 +207,8 @@ export function JournalEntrySkeleton() {
             <Sk key={i} className="h-20 w-16 rounded-paper sm:w-20" />
           ))}
         </div>
-        <Sk className="mb-2 mt-5 h-5 w-32" />
-        <div className="flex flex-wrap gap-1.5">
-          {Array.from({ length: 10 }, (_, i) => (
-            <Sk key={i} className="h-8 w-20 rounded-full" />
-          ))}
-        </div>
       </section>
-      <Sk className="mt-4 h-16 w-full rounded-paper" />
-      <Sk className="mt-4 h-72 w-full rounded-paper" />
+      <Sk className="mt-6 h-72 w-full rounded-paper" />
     </div>
   );
 }
