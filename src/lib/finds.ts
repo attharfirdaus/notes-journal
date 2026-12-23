@@ -60,3 +60,14 @@ export function pickFind(minutes: number, owned: ReadonlySet<string>, rand: () =
   const pool = furthest.length ? furthest : fresh.length ? fresh : all;
   return pool[Math.floor(rand() * pool.length)].key;
 }
+
+const DIG_MS = 9000;
+
+/** Where the mascot is on its trip: seconds of walking away from home, and what it is doing there. */
+export function tripAt(left: number, total: number): { away: number; phase: "out" | "dig" | "back" } {
+  const gone = Math.max(0, Math.min(total, total - left));
+  const walk = (total - DIG_MS) / 2;
+  if (gone < walk) return { away: gone / 1000, phase: "out" };
+  if (gone <= walk + DIG_MS) return { away: walk / 1000, phase: "dig" };
+  return { away: (total - gone) / 1000, phase: "back" };
+}

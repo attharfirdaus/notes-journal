@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotionConfig } from "motion/react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import {
   AlarmClock,
@@ -23,6 +23,30 @@ import { AmbientEngine, LAYERS, type LayerId } from "@/lib/ambient";
 import { findByKey, MIN_TRIP_MINUTES, placeFor, PLACES, type Find } from "@/lib/finds";
 import { celebrate } from "@/lib/fx";
 import type { PetMood, PetStage } from "@/lib/pet";
+
+// three.js is large, so it is fetched when a trip starts and not with the page.
+const TripScene = lazy(() => import("./trip-scene"));
+
+let webgl: boolean | undefined;
+function hasWebgl() {
+  if (webgl === undefined) {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    webgl = gl !== null;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return webgl;
+}
+
+/** If the 3D scene can't load or draw, the flat trail takes over and the timer keeps going. */
+class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
 type Mode = "focus" | "short" | "long";
 type Durations = Record<Mode, number>;
@@ -221,6 +245,14 @@ export function FocusTimer({
   const progress = 1 - remaining / total;
   const place = placeFor(durations.focus);
   const onTrip = mode === "focus" && place !== null && (running || (startedAt !== null && remaining > 0));
+  const reduced = useReducedMotionConfig();
+  const home = !onTrip && place !== null && (justFinished || found !== null);
+  const in3d = (onTrip || home) && !reduced && hasWebgl();
+  const flatTrip = onTrip ? (
+    <Trail progress={progress}>
+      <Mascot stage={stage} mood={running ? "happy" : "neutral"} size={64} label={petName} />
+    </Trail>
+  ) : null;
   const R = 108;
   const C = 2 * Math.PI * R;
 
@@ -287,13 +319,27 @@ export function FocusTimer({
         <p className="mt-4 text-center text-sm text-ink-soft">{MODE_META[mode].line}</p>
 
         <div className="mt-5 w-full rounded-paper bg-soft p-3">
-          {onTrip ? (
-            <Trail progress={progress}>
-              <Mascot stage={stage} mood={running ? "happy" : "neutral"} size={64} label={petName} />
-            </Trail>
-          ) : null}
+          {in3d && place ? (
+            <SceneBoundary fallback={flatTrip}>
+              <div className="relative mb-3 h-56 overflow-hidden rounded-paper sm:h-64">
+                <Suspense fallback={<div className="flex h-full flex-col justify-end">{flatTrip}</div>}>
+                  <TripScene
+                    endsAt={endsAt}
+                    remaining={remaining}
+                    total={durations.focus * 60000}
+                    place={place}
+                    stage={stage}
+                    home={home}
+                    find={found?.key ?? null}
+                  />
+                </Suspense>
+              </div>
+            </SceneBoundary>
+          ) : (
+            flatTrip
+          )}
           <div className="flex items-center gap-3">
-            {onTrip ? null : found ? (
+            {onTrip || (in3d && !found) ? null : found ? (
               <FindArt item={found.key} size={70} className="shrink-0" />
             ) : (
               <Mascot stage={stage} mood={running ? "happy" : justFinished ? "ecstatic" : mood} size={70} label={petName} />

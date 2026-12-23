@@ -22,6 +22,7 @@ Design Read: aplikasi catatan dan jurnal pribadi untuk pengguna perorangan, deng
   - Isi halaman muncul berurutan seperti ditempel satu per satu; bagian di bawah layar muncul saat digulir. Kartu jurnal dibagikan seperti kartu sungguhan, stiker ditekan ke kertas.
   - Gerak terus-menerus hanya untuk benda buku tempel dan tokoh: stiker, maskot, api streak, kapsul yang siap dibuka, ikon keadaan kosong, dan lingkaran timer yang bernapas.
   - Semua berhenti lewat "Reduce motion" di Settings, setelan sistem, atau tombol "Pause animations" di halaman depan. Teks yang sedang ditulis pengguna tidak pernah bergerak.
+  - Perjalanan maskot di Focus adalah buku pop-up 3D: pohon berdiri saat didekati dan terlipat setelah lewat. Semua bentuk dibuat dari kode dengan warna tema, tanpa berkas model. Tanpa WebGL atau dengan "Reduce motion", yang tampil adalah jalur 2D.
   - Confetti hanya sebagai umpan balik saat menyelesaikan sesuatu. Partikel latar di dalam aplikasi mati secara bawaan; halaman depan memakai daun.
 - **Ikon.** Tetap Lucide. Alasannya: 70 lebih kunci ikon tersimpan di data pengguna (ikon note dan kategori), jadi mengganti pustaka berarti migrasi data. Ikon "sparkles" tidak lagi dipakai sebagai tanda fitur.
 - **Logo.** Nama "Keepsake" dalam Fraunces. Belum ada logo gambar; ini penanda teks sampai pemilik memutuskan.

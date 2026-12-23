@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FINDS, findByKey, pickFind, placeFor } from "../finds";
+import { FINDS, findByKey, pickFind, placeFor, tripAt } from "../finds";
 
 const seq = (...xs: number[]) => () => xs.shift() ?? 0.5;
 
@@ -20,5 +20,15 @@ describe("finds", () => {
     expect(findByKey(pickFind(10, new Set(), seq(0.01, 0)))!.place).toBe("rare");
     const all = new Set(FINDS.map((f) => f.key));
     expect(findByKey(pickFind(10, all, seq(0.5, 0.99)))!.place).toBe("edge");
+  });
+
+  it("walks out, digs at half time and is home when the timer ends", () => {
+    const total = 25 * 60000;
+    expect(tripAt(total, total)).toEqual({ away: 0, phase: "out" });
+    expect(tripAt(total / 2, total)).toEqual({ away: (total - 9000) / 2000, phase: "dig" });
+    expect(tripAt(60000, total)).toEqual({ away: 60, phase: "back" });
+    expect(tripAt(0, total).away).toBe(0);
+    // A tick that arrives late must not walk past the front door.
+    expect(tripAt(-5000, total).away).toBe(0);
   });
 });
