@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { LandingDemo } from "@/components/landing-demo";
 import { LandingHero } from "@/components/landing-hero";
 import { Wordmark } from "@/components/wordmark";

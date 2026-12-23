@@ -306,12 +306,12 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
                 >
                   Send test
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => void push.unsubscribe()} loading={push.busy}>
+                <Button size="sm" variant="ghost" onClick={push.unsubscribe} loading={push.busy}>
                   Turn off
                 </Button>
               </>
             ) : push.state === "default" ? (
-              <Button size="sm" onClick={() => void push.subscribe()} loading={push.busy}>
+              <Button size="sm" onClick={push.subscribe} loading={push.busy}>
                 Turn on
               </Button>
             ) : null}

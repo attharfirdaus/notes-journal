@@ -11,11 +11,14 @@ export function JournalFilters({ q: initialQ, mood, view }: { q: string; mood: n
   const params = useSearchParams();
   const [q, setQ] = useState(initialQ);
   const [pending, start] = useTransition();
+  // Which control was pressed last, so the spinner shows up on that one.
+  const [pressed, setPressed] = useState("");
 
-  const set = (key: string, v: string) => {
+  const set = (key: string, v: string, control = key + v) => {
     const next = new URLSearchParams(params.toString());
     if (v) next.set(key, v);
     else next.delete(key);
+    setPressed(control);
     start(() => router.replace(`/journal?${next.toString()}`, { scroll: false }));
   };
 
@@ -44,6 +47,7 @@ export function JournalFilters({ q: initialQ, mood, view }: { q: string; mood: n
           <Segmented
             label="View"
             value={view}
+            pending={pending && pressed.startsWith("view")}
             onChange={(v) => set("view", v === "list" ? "" : v)}
             options={[
               {
@@ -72,7 +76,7 @@ export function JournalFilters({ q: initialQ, mood, view }: { q: string; mood: n
             key={m.value}
             type="button"
             aria-pressed={mood === m.value}
-            onClick={() => set("mood", mood === m.value ? "" : String(m.value))}
+            onClick={() => set("mood", mood === m.value ? "" : String(m.value), `mood${m.value}`)}
             className="inline-flex items-center gap-1.5 rounded-full border pointer-coarse:min-h-11 px-3 py-1 text-sm font-bold transition hover:border-edge"
             style={
               mood === m.value
@@ -80,7 +84,12 @@ export function JournalFilters({ q: initialQ, mood, view }: { q: string; mood: n
                 : { borderColor: "var(--color-edge)", background: "var(--card)" }
             }
           >
-            <m.Icon size={16} aria-hidden /> {m.label}
+            {pending && pressed === `mood${m.value}` ? (
+              <Spinner />
+            ) : (
+              <m.Icon size={16} aria-hidden />
+            )}{" "}
+            {m.label}
           </button>
         ))}
       </div>

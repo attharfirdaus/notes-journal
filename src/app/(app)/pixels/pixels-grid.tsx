@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -42,7 +42,7 @@ export function PixelsGrid({
         <IconButton
           label="Previous year"
           disabled={year <= minYear}
-          onClick={() => router.push(`/pixels?year=${year - 1}`)}
+          onClick={async () => router.push(`/pixels?year=${year - 1}`)}
         >
           <ChevronLeft />
         </IconButton>
@@ -50,7 +50,7 @@ export function PixelsGrid({
         <IconButton
           label="Next year"
           disabled={year >= maxYear}
-          onClick={() => router.push(`/pixels?year=${year + 1}`)}
+          onClick={async () => router.push(`/pixels?year=${year + 1}`)}
         >
           <ChevronRight />
         </IconButton>

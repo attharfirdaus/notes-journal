@@ -7,11 +7,14 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from "react";
+import { useFormStatus } from "react-dom";
+import { useRun } from "@/lib/use-run";
 import { Icon, type IconName } from "@/lib/icons";
 
 type Variant = "primary" | "soft" | "ghost" | "danger" | "accent";
@@ -24,30 +27,50 @@ const variantClass: Record<Variant, string> = {
   ghost: "bg-transparent text-ink hover:bg-soft",
   danger: "bg-danger text-danger-ink btn-pop",
 };
+const spinnerClass: Record<Variant, string> = {
+  primary: "text-primary-ink",
+  accent: "text-ink",
+  soft: "text-ink",
+  ghost: "text-ink",
+  danger: "text-danger-ink",
+};
 const sizeClass: Record<Size, string> = {
   sm: "h-9 px-3 text-sm rounded-btn gap-1.5 pointer-coarse:h-11",
   md: "h-11 px-4 text-[15px] rounded-btn gap-2",
   lg: "h-13 px-6 text-base rounded-btn gap-2",
 };
 
+/** Busy while `loading`, while its form submits, or until the promise `onClick` returns settles. */
 export const Button = forwardRef<
   HTMLButtonElement,
   ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size; loading?: boolean }
->(function Button({ variant = "primary", size = "md", loading, className, children, disabled, ...rest }, ref) {
+>(function Button({ variant = "primary", size = "md", loading, className, children, disabled, onClick, style, ...rest }, ref) {
+  const [pending, run] = useRun();
+  const form = useFormStatus();
+  const busy = loading || pending || (rest.type === "submit" && form.pending);
   return (
     <button
       ref={ref}
-      disabled={disabled || loading}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      onClick={onClick && ((e) => void run(onClick(e) as unknown))}
+      // The label turns invisible but keeps its place, so the button never changes width.
+      style={busy ? { ...style, color: "transparent" } : style}
       className={clsx(
-        "inline-flex select-none items-center justify-center font-bold transition active:brightness-95 disabled:opacity-60",
+        "inline-flex select-none items-center justify-center font-bold transition active:brightness-95",
+        busy ? "relative" : "disabled:opacity-60",
         variantClass[variant],
         sizeClass[size],
         className,
       )}
       {...rest}
     >
-      {loading ? <Spinner /> : null}
       {children}
+      {busy ? (
+        <span className={clsx("absolute inset-0 flex items-center justify-center", spinnerClass[variant])}>
+          <Spinner />
+        </span>
+      ) : null}
     </button>
   );
 });
@@ -56,19 +79,26 @@ export function IconButton({
   label,
   className,
   children,
+  disabled,
+  onClick,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+  const [pending, run] = useRun();
   return (
     <button
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      onClick={onClick && ((e) => void run(onClick(e) as unknown))}
       aria-label={label}
       title={label}
       className={clsx(
-        "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-btn pointer-coarse:h-11 pointer-coarse:w-11 text-ink-soft transition hover:bg-soft hover:text-ink disabled:opacity-50",
+        "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-btn pointer-coarse:h-11 pointer-coarse:w-11 text-ink-soft transition hover:bg-soft hover:text-ink",
+        pending || "disabled:opacity-50",
         className,
       )}
       {...rest}
     >
-      {children}
+      {pending ? <Spinner /> : children}
     </button>
   );
 }
@@ -237,14 +267,18 @@ export function Segmented<T extends string>({
   onChange,
   options,
   label,
+  pending,
 }: {
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: ReactNode }[];
   label: string;
+  /** The choice is on its way from the server: shows a spinner on the pressed option. */
+  pending?: boolean;
 }) {
   // Per instance, so two groups with the same label never share the sliding pill.
   const uid = useId();
+  const [pressed, setPressed] = useState<T | null>(null);
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-paper bg-soft p-1">
       {options.map((o) => (
@@ -253,7 +287,10 @@ export function Segmented<T extends string>({
           type="button"
           role="radio"
           aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
+          onClick={() => {
+            setPressed(o.value);
+            onChange(o.value);
+          }}
           className={clsx(
             "relative flex-1 whitespace-nowrap rounded-paper px-1.5 py-1.5 text-sm font-bold transition pointer-coarse:min-h-11 sm:px-3",
             value === o.value ? "text-ink" : "text-ink-soft hover:text-ink",
@@ -266,7 +303,14 @@ export function Segmented<T extends string>({
               transition={{ type: "spring", stiffness: 500, damping: 35 }}
             />
           ) : null}
-          <span className="relative inline-flex items-center justify-center gap-1.5">{o.label}</span>
+          <span className={clsx("relative inline-flex items-center justify-center gap-1.5", pending && pressed === o.value && "opacity-0")}>
+            {o.label}
+          </span>
+          {pending && pressed === o.value ? (
+            <span className="absolute inset-0 flex items-center justify-center">
+              <Spinner />
+            </span>
+          ) : null}
         </button>
       ))}
     </div>

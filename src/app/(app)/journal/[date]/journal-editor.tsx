@@ -1,9 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import {
   Bold,
@@ -68,7 +68,6 @@ export function JournalEditor({
   const [save, setSave] = useState<SaveState>("idle");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmSwitch, setConfirmSwitch] = useState(false);
-  const [, start] = useTransition();
   const textRef = useRef<HTMLTextAreaElement>(null);
   const firstRender = useRef(true);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -220,10 +219,10 @@ export function JournalEditor({
           <ChevronLeft size={18} /> Journal
         </Link>
         <div className="flex items-center gap-1">
-          <IconButton label="Previous day" onClick={() => router.push(`/journal/${addDays(date, -1)}`)}>
+          <IconButton label="Previous day" onClick={async () => router.push(`/journal/${addDays(date, -1)}`)}>
             <ChevronLeft size={20} />
           </IconButton>
-          <IconButton label="Next day" disabled={isToday} onClick={() => router.push(`/journal/${addDays(date, 1)}`)}>
+          <IconButton label="Next day" disabled={isToday} onClick={async () => router.push(`/journal/${addDays(date, 1)}`)}>
             <ChevronRight size={20} />
           </IconButton>
           {exists ? (
@@ -439,13 +438,12 @@ export function JournalEditor({
           <Button
             variant="danger"
             className="flex-1"
-            onClick={() =>
-              start(async () => {
-                const res = await deleteJournal(date);
-                if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
-                toast({ icon: Trash2, title: "Entry deleted" });
-                router.push("/journal");
-              })
+            onClick={async () => {
+              const res = await deleteJournal(date);
+              if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
+              toast({ icon: Trash2, title: "Entry deleted" });
+              router.push("/journal");
+            }
             }
           >
             Delete

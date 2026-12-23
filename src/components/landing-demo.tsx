@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import { planQuickAdd } from "@/lib/quick-add";
 import { NOTE_TYPES } from "@/lib/note-meta";

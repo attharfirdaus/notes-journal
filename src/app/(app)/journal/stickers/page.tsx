@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ChevronLeft } from "lucide-react";
 import { Sticker } from "@/components/sticker-art";
 import { PageHeader } from "@/components/ui";

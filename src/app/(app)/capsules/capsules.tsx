@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import clsx from "clsx";
@@ -29,28 +29,20 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
   const [now, setNow] = useState(() => Date.now());
   const [creating, setCreating] = useState(false);
   const [reading, setReading] = useState<{ capsule: TimeCapsule; content: string } | null>(null);
-  const [opening, setOpening] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<TimeCapsule | null>(null);
-  const [, start] = useTransition();
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
 
-  const open = (c: TimeCapsule) => {
-    setOpening(c.id);
-    start(async () => {
-      const res = await openCapsule(c.id);
-      // Let the unlock animation play a moment.
-      await new Promise((r) => setTimeout(r, 900));
-      setOpening(null);
-      if (!res.ok) return toast({ icon: Lock, title: "Still locked", body: res.error });
-      celebrate("big");
-      if (prefs.soundEffects) sfx.tada();
-      setReading({ capsule: c, content: res.data.content });
-      router.refresh();
-    });
+  const open = async (c: TimeCapsule) => {
+    const res = await openCapsule(c.id);
+    if (!res.ok) return toast({ icon: Lock, title: "Still locked", body: res.error });
+    celebrate("big");
+    if (prefs.soundEffects) sfx.tada();
+    setReading({ capsule: c, content: res.data.content });
+    router.refresh();
   };
 
   const sealed = capsules.filter((c) => Date.parse(c.open_at) > now);
@@ -90,20 +82,8 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
                     <Trash2 size={16} />
                   </IconButton>
                 </div>
-                <Button className="mt-3 w-full" onClick={() => open(c)} loading={opening === c.id}>
-                  <AnimatePresence mode="wait">
-                    {opening === c.id ? (
-                      <motion.span
-                        key="o"
-                        initial={{ rotate: 0 }}
-                        animate={{ rotate: [0, -20, 20, 0], scale: [1, 1.3, 1] }}
-                      >
-                        <LockOpen size={16} />
-                      </motion.span>
-                    ) : (
-                      <LockOpen size={16} key="c" />
-                    )}
-                  </AnimatePresence>
+                <Button className="mt-3 w-full" onClick={() => open(c)}>
+                  <LockOpen size={16} />
                   {c.opened_at ? "Read again" : "Open capsule!"}
                 </Button>
               </motion.div>
@@ -201,14 +181,13 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
           <Button
             variant="danger"
             className="flex-1"
-            onClick={() =>
-              start(async () => {
-                if (!confirmDelete) return;
-                const res = await deleteCapsule(confirmDelete.id);
-                setConfirmDelete(null);
-                if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
-                router.refresh();
-              })
+            onClick={async () => {
+              if (!confirmDelete) return;
+              const res = await deleteCapsule(confirmDelete.id);
+              setConfirmDelete(null);
+              if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
+              router.refresh();
+            }
             }
           >
             Delete

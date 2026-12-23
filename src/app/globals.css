@@ -123,6 +123,21 @@ select {
   box-shadow: 0 1px 0 0 color-mix(in oklab, var(--ink) 14%, transparent);
 }
 
+/* Every press answers right away, even when the work behind it takes a while. */
+button:not(:disabled):active,
+a[href]:active {
+  scale: 0.97;
+}
+@layer base {
+  button,
+  a[href] {
+    transition: scale 120ms ease;
+  }
+}
+/* Waits a moment, so a page that is already there does not flash a spinner. */
+.link-pending { animation: link-pending 120ms 120ms ease both; }
+@keyframes link-pending { from { opacity: 0; } }
+
 /* ── Vibe backgrounds ─────────────────────────────────── */
 .vibe-layer {
   position: fixed;

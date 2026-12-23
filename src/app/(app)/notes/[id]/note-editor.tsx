@@ -1,9 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import {
   Archive,
@@ -38,6 +38,7 @@ import { useToast } from "@/components/toast";
 import { usePrefs } from "@/components/prefs";
 import { usePush } from "@/components/push";
 import { celebrate, originFromEvent, sfx } from "@/lib/fx";
+import { useRun } from "@/lib/use-run";
 import { detectDate, type DateSuggestion } from "@/lib/smart-date";
 import { formatDue, isPast, isoToZonedInput, zonedInputToIso } from "@/lib/time";
 import { ICON_KEYS, Icon } from "@/lib/icons";
@@ -81,7 +82,7 @@ export function NoteEditor(props: Props) {
   const [styleOpen, setStyleOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [openItem, setOpenItem] = useState<string | null>(null);
-  const [, start] = useTransition();
+  const [, run] = useRun();
   const statusRef = useRef<NoteStatus>(note.status);
 
   const openItems = useMemo(() => items.filter((i) => !i.is_done), [items]);
@@ -102,13 +103,13 @@ export function NoteEditor(props: Props) {
 
   const patchNote = (patch: Parameters<typeof updateNote>[1]) => {
     setNote((n) => ({ ...n, ...patch }));
-    start(async () => {
+    return run((async () => {
       const res = await updateNote(note.id, patch);
       if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't save", body: res.error });
       setNote(res.data.note);
       statusRef.current = res.data.note.status;
       if (res.data.categories) setLinks(res.data.categories);
-    });
+    })());
   };
 
   // Debounced autosave for title/description.
@@ -132,7 +133,7 @@ export function NoteEditor(props: Props) {
       if (e) celebrate("small", originFromEvent(e));
       if (prefs.soundEffects) sfx.pop();
     }
-    start(async () => {
+    return run((async () => {
       const res = await updateItem(item.id, { is_done: done });
       if (!res.ok) {
         setItems((xs) => xs.map((x) => (x.id === item.id ? item : x)));
@@ -146,12 +147,12 @@ export function NoteEditor(props: Props) {
           body: `Rescheduled: ${formatDue(res.data.item.due_at!, prefs.timezone)}`,
         });
       onStatus(res.data.status);
-    });
+    })());
   };
 
   const saveItem = (item: NoteItem, patch: Parameters<typeof updateItem>[1]) => {
     setItems((xs) => xs.map((x) => (x.id === item.id ? { ...x, ...patch } : x)));
-    start(async () => {
+    return run((async () => {
       const res = await updateItem(item.id, patch);
       if (!res.ok) {
         setItems((xs) => xs.map((x) => (x.id === item.id ? item : x)));
@@ -159,19 +160,19 @@ export function NoteEditor(props: Props) {
       }
       setItems((xs) => xs.map((x) => (x.id === item.id ? res.data.item : x)));
       onStatus(res.data.status);
-    });
+    })());
   };
 
   const removeItem = (item: NoteItem) => {
     setItems((xs) => xs.filter((x) => x.id !== item.id));
-    start(async () => {
+    return run((async () => {
       const res = await deleteItem(item.id);
       if (!res.ok) {
         setItems((xs) => [...xs, item].sort((a, b) => a.position - b.position));
         return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
       }
       onStatus(res.data.status);
-    });
+    })());
   };
 
   const add = async (rows: { text: string; due_at?: string | null; quantity?: string | null }[]) => {
@@ -188,10 +189,10 @@ export function NoteEditor(props: Props) {
 
   const persistOrder = (ordered: NoteItem[]) => {
     const ids = [...ordered, ...doneItems].map((i) => i.id);
-    start(async () => {
+    return run((async () => {
       const res = await reorderItems(note.id, ids);
       if (!res.ok) toast({ icon: TriangleAlert, title: "Couldn't reorder", body: res.error });
-    });
+    })());
   };
 
   const categoryById = (id: string) => props.categories.find((c) => c.id === id);
@@ -212,11 +213,11 @@ export function NoteEditor(props: Props) {
           <IconButton
             label={note.status === "archived" ? "Unarchive" : "Archive"}
             onClick={() => {
-              patchNote({ status: note.status === "archived" ? "active" : "archived" });
               toast({
                 icon: note.status === "archived" ? ArchiveRestore : Archive,
                 title: note.status === "archived" ? "Unarchived" : "Archived",
               });
+              return patchNote({ status: note.status === "archived" ? "active" : "archived" });
             }}
           >
             {note.status === "archived" ? <ArchiveRestore size={19} /> : <Archive size={19} />}
@@ -388,28 +389,26 @@ export function NoteEditor(props: Props) {
         categories={props.categories}
         links={links}
         locked={note.categories_locked}
-        onSave={(ids) =>
-          start(async () => {
-            const res = await setNoteCategories(note.id, ids);
-            if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't save", body: res.error });
-            setLinks(res.data);
-            setNote((n) => ({ ...n, categories_locked: true }));
-            setCatOpen(false);
-          })
+        onSave={async (ids) => {
+          const res = await setNoteCategories(note.id, ids);
+          if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't save", body: res.error });
+          setLinks(res.data);
+          setNote((n) => ({ ...n, categories_locked: true }));
+          setCatOpen(false);
         }
-        onRedetect={() =>
-          start(async () => {
-            const res = await redetectCategories(note.id);
-            if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't detect", body: res.error });
-            setLinks(res.data);
-            setNote((n) => ({ ...n, categories_locked: false }));
-            setCatOpen(false);
-            toast({
-              icon: Tags,
-              title: res.data.length ? "Categories detected!" : "No match found",
-              body: res.data.length ? undefined : "Try adding keywords in Categories.",
-            });
-          })
+        }
+        onRedetect={async () => {
+          const res = await redetectCategories(note.id);
+          if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't detect", body: res.error });
+          setLinks(res.data);
+          setNote((n) => ({ ...n, categories_locked: false }));
+          setCatOpen(false);
+          toast({
+            icon: Tags,
+            title: res.data.length ? "Categories detected!" : "No match found",
+            body: res.data.length ? undefined : "Try adding keywords in Categories.",
+          });
+        }
         }
       />
 
@@ -461,13 +460,12 @@ export function NoteEditor(props: Props) {
           <Button
             variant="danger"
             className="flex-1"
-            onClick={() =>
-              start(async () => {
-                const res = await deleteNote(note.id);
-                if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
-                toast({ icon: Trash2, title: "Note deleted" });
-                router.push("/notes");
-              })
+            onClick={async () => {
+              const res = await deleteNote(note.id);
+              if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
+              toast({ icon: Trash2, title: "Note deleted" });
+              router.push("/notes");
+            }
             }
           >
             Delete
@@ -529,7 +527,7 @@ function ItemRow({
   onOpen: () => void;
   onToggle: (item: NoteItem, e?: React.MouseEvent) => void;
   onSave: (item: NoteItem, patch: Parameters<typeof updateItem>[1]) => void;
-  onDelete: (item: NoteItem) => void;
+  onDelete: (item: NoteItem) => unknown;
   onDragEnd?: () => void;
   noteType: NoteType;
   reminderDefaults: number[];
@@ -668,7 +666,7 @@ function ItemDetails({
 }: {
   item: NoteItem;
   onSave: (item: NoteItem, patch: Parameters<typeof updateItem>[1]) => void;
-  onDelete: (item: NoteItem) => void;
+  onDelete: (item: NoteItem) => unknown;
   noteType: NoteType;
   reminderDefaults: number[];
 }) {
@@ -854,7 +852,7 @@ function AddItemBar({
           aria-label="New item"
           className="h-10 min-w-0 flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-ink-soft"
         />
-        <Button size="sm" onClick={() => void submit()} loading={busy} disabled={!text.trim()}>
+        <Button size="sm" onClick={submit} loading={busy} disabled={!text.trim()}>
           Add
         </Button>
       </div>
@@ -898,8 +896,8 @@ function CategoryModal({
   categories: Category[];
   links: NoteCategoryLink[];
   locked: boolean;
-  onSave: (ids: string[]) => void;
-  onRedetect: () => void;
+  onSave: (ids: string[]) => Promise<unknown>;
+  onRedetect: () => Promise<unknown>;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   useEffect(() => {
@@ -959,7 +957,7 @@ function PushNudge({ hasDue }: { hasDue: boolean }) {
     >
       <BellRing size={22} className="shrink-0 text-primary-text" aria-hidden />
       <p className="flex-1 text-sm font-semibold">Want a ping before deadlines, even when Keepsake is closed?</p>
-      <Button size="sm" onClick={() => void push.subscribe()} loading={push.busy}>
+      <Button size="sm" onClick={push.subscribe} loading={push.busy}>
         Turn on
       </Button>
       <IconButton label="Dismiss" onClick={() => setDismissed(true)} className="h-8 w-8">

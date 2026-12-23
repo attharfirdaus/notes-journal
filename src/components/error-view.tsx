@@ -18,7 +18,7 @@ export function ErrorView({ error, retry }: { error: Error & { digest?: string }
         Something went wrong while fetching it. Your notes are not affected. Check your connection and try again.
       </p>
       {error.digest ? <p className="mt-2 text-xs text-ink-soft">Reference: {error.digest}</p> : null}
-      <Button className="mt-5" onClick={() => retry()}>
+      <Button className="mt-5" onClick={async () => retry()}>
         Try again
       </Button>
     </div>

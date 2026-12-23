@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { AuthMascot } from "@/components/auth-mascot";
 import { Wordmark } from "@/components/wordmark";
 

@@ -2,11 +2,12 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import clsx from "clsx";
 import { AlarmClock, BookHeart, CheckCheck, Mail, Squirrel, Trash2, X } from "lucide-react";
 import { clearNotifications, deleteNotification, markNotificationsRead } from "@/actions/notifications";
-import { Button, EmptyState, IconButton } from "@/components/ui";
+import { Button, EmptyState, IconButton, Spinner } from "@/components/ui";
+import { useRun } from "@/lib/use-run";
 import { relativeFromNow } from "@/lib/time";
 import type { AppNotification } from "@/lib/types";
 
@@ -15,19 +16,18 @@ const KIND_ICON = { reminder: AlarmClock, capsule: Mail, nudge: BookHeart, syste
 export function NotificationList({ initial }: { initial: AppNotification[] }) {
   const router = useRouter();
   const [items, setItems] = useState(initial);
-  const [, start] = useTransition();
+  const [pending, run] = useRun();
+  const [opening, setOpening] = useState<string | null>(null);
   const unread = items.filter((n) => !n.read_at).length;
   const changed = () => window.dispatchEvent(new Event("tb:notifications-changed"));
 
-  const open = (n: AppNotification) => {
-    if (!n.read_at) {
-      setItems((xs) => xs.map((x) => (x.id === n.id ? { ...x, read_at: new Date().toISOString() } : x)));
-      start(async () => {
-        await markNotificationsRead(n.id);
-        changed();
-      });
-    }
+  const open = async (n: AppNotification) => {
+    setOpening(n.id);
     if (n.link) router.push(n.link);
+    if (n.read_at) return;
+    setItems((xs) => xs.map((x) => (x.id === n.id ? { ...x, read_at: new Date().toISOString() } : x)));
+    await markNotificationsRead(n.id);
+    changed();
   };
 
   if (!items.length) {
@@ -45,12 +45,11 @@ export function NotificationList({ initial }: { initial: AppNotification[] }) {
           size="sm"
           variant="soft"
           disabled={!unread}
-          onClick={() =>
-            start(async () => {
-              setItems((xs) => xs.map((x) => ({ ...x, read_at: x.read_at ?? new Date().toISOString() })));
-              await markNotificationsRead();
-              changed();
-            })
+          onClick={async () => {
+            setItems((xs) => xs.map((x) => ({ ...x, read_at: x.read_at ?? new Date().toISOString() })));
+            await markNotificationsRead();
+            changed();
+          }
           }
         >
           <CheckCheck size={16} /> Mark all read
@@ -58,12 +57,11 @@ export function NotificationList({ initial }: { initial: AppNotification[] }) {
         <Button
           size="sm"
           variant="ghost"
-          onClick={() =>
-            start(async () => {
-              setItems([]);
-              await clearNotifications();
-              changed();
-            })
+          onClick={async () => {
+            setItems([]);
+            await clearNotifications();
+            changed();
+          }
           }
         >
           <Trash2 size={16} /> Clear all
@@ -81,12 +79,12 @@ export function NotificationList({ initial }: { initial: AppNotification[] }) {
                 n.read_at ? "border-line opacity-75" : "border-primary-text",
               )}
             >
-              <button type="button" onClick={() => open(n)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
+              <button type="button" onClick={() => void run(open(n))} className="flex min-w-0 flex-1 items-start gap-3 text-left">
                 {(() => {
                   const I = KIND_ICON[n.kind];
                   return (
                     <span className="inline-flex shrink-0 rounded-paper bg-soft p-2 text-primary-text">
-                      <I size={18} strokeWidth={2.5} aria-hidden />
+                      {pending && opening === n.id ? <Spinner className="h-[18px] w-[18px]" /> : <I size={18} strokeWidth={2.5} aria-hidden />}
                     </span>
                   );
                 })()}
@@ -102,12 +100,11 @@ export function NotificationList({ initial }: { initial: AppNotification[] }) {
               <IconButton
                 label="Delete notification"
                 className="h-8 w-8"
-                onClick={() =>
-                  start(async () => {
-                    setItems((xs) => xs.filter((x) => x.id !== n.id));
-                    await deleteNotification(n.id);
-                    changed();
-                  })
+                onClick={async () => {
+                  setItems((xs) => xs.filter((x) => x.id !== n.id));
+                  await deleteNotification(n.id);
+                  changed();
+                }
                 }
               >
                 <X size={16} />

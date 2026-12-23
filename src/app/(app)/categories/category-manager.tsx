@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState, useTransition } from "react";
 import { Pencil, Plus, ScanSearch, Tag, Trash2, TriangleAlert } from "lucide-react";
 import { deleteCategory, saveCategory } from "@/actions/categories";
@@ -32,7 +32,6 @@ export function CategoryManager({ initial, counts }: { initial: Category[]; coun
   const [editing, setEditing] = useState<Category | "new" | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [probe, setProbe] = useState("");
-  const [, start] = useTransition();
 
   const detected = useMemo(() => (probe.trim() ? categorize({ title: probe }, cats, { max: 3 }) : []), [probe, cats]);
 
@@ -140,14 +139,13 @@ export function CategoryManager({ initial, counts }: { initial: Category[]; coun
           <Button
             variant="danger"
             className="flex-1"
-            onClick={() =>
-              start(async () => {
-                if (!deleting) return;
-                const res = await deleteCategory(deleting.id);
-                if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
-                setCats((xs) => xs.filter((x) => x.id !== deleting.id));
-                setDeleting(null);
-              })
+            onClick={async () => {
+              if (!deleting) return;
+              const res = await deleteCategory(deleting.id);
+              if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
+              setCats((xs) => xs.filter((x) => x.id !== deleting.id));
+              setDeleting(null);
+            }
             }
           >
             Delete

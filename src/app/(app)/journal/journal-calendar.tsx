@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, PenLine } from "lucide-react";
 import { moodInfo } from "@/lib/journal";
