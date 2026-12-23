@@ -36,7 +36,7 @@ export function CategoryManager({ initial, counts }: { initial: Category[]; coun
   const detected = useMemo(() => (probe.trim() ? categorize({ title: probe }, cats, { max: 3 }) : []), [probe, cats]);
 
   return (
-    <div className="space-y-6">
+    <div className="stagger space-y-6">
       <section className="rounded-paper border border-line bg-card p-4">
         <h2 className="mb-2 flex items-center gap-2 font-display text-lg font-bold">
           <ScanSearch size={18} aria-hidden /> Try the detector

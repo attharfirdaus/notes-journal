@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "@/components/link";
+import { Morph } from "@/components/page-motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
@@ -219,10 +220,10 @@ export function JournalEditor({
           <ChevronLeft size={18} /> Journal
         </Link>
         <div className="flex items-center gap-1">
-          <IconButton label="Previous day" onClick={async () => router.push(`/journal/${addDays(date, -1)}`)}>
+          <IconButton label="Previous day" onClick={async () => router.push(`/journal/${addDays(date, -1)}`, { transitionTypes: ["nav-back"] })}>
             <ChevronLeft size={20} />
           </IconButton>
-          <IconButton label="Next day" disabled={isToday} onClick={async () => router.push(`/journal/${addDays(date, 1)}`)}>
+          <IconButton label="Next day" disabled={isToday} onClick={async () => router.push(`/journal/${addDays(date, 1)}`, { transitionTypes: ["nav-forward"] })}>
             <ChevronRight size={20} />
           </IconButton>
           {exists ? (
@@ -247,6 +248,7 @@ export function JournalEditor({
         ) : null}
       </header>
 
+      <Morph name={`day-${date}`}>
       <section className="rounded-paper border border-line bg-card p-5">
         <p className="mb-3 font-bold">How are you feeling?</p>
         <div className="flex justify-between gap-1 sm:justify-start sm:gap-3" role="radiogroup" aria-label="Mood">
@@ -272,13 +274,14 @@ export function JournalEditor({
                 )}
                 style={on ? { background: `${m.color}55` } : undefined}
               >
-                <m.Icon size={30} strokeWidth={2.25} aria-hidden className="sm:h-9 sm:w-9" />
+                <m.Icon size={30} strokeWidth={2.25} aria-hidden className={clsx("sm:h-9 sm:w-9", on && "bob")} />
                 <span className="text-[11px] font-bold">{m.label}</span>
               </motion.button>
             );
           })}
         </div>
       </section>
+      </Morph>
 
       <div ref={stageRef} tabIndex={-1} className="mt-6 scroll-mt-24 outline-none">
         {card && data ? (
@@ -397,7 +400,7 @@ export function JournalEditor({
       {mood !== null || writing || card ? (
         <section className="mt-6">
         <p className="mb-2 font-bold">Any of these?</p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="stagger flex flex-wrap gap-1.5">
           {FEELINGS.map((f) => {
             const on = feelings.includes(f);
             return (
@@ -442,7 +445,7 @@ export function JournalEditor({
               const res = await deleteJournal(date);
               if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
               toast({ icon: Trash2, title: "Entry deleted" });
-              router.push("/journal");
+              router.push("/journal", { transitionTypes: ["nav-back"] });
             }
             }
           >

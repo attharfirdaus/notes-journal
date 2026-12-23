@@ -67,7 +67,7 @@ export function NotificationList({ initial }: { initial: AppNotification[] }) {
           <Trash2 size={16} /> Clear all
         </Button>
       </div>
-      <ul className="space-y-2">
+      <ul className="stagger space-y-2">
         <AnimatePresence initial={false}>
           {items.map((n) => (
             <motion.li

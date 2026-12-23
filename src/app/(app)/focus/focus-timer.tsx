@@ -236,7 +236,7 @@ export function FocusTimer({
           />
         </div>
 
-        <div className="relative my-6 h-64 w-64">
+        <div className={clsx("relative my-6 h-64 w-64", running && "breathe")}>
           <svg viewBox="0 0 240 240" className="h-full w-full -rotate-90" aria-hidden>
             <circle cx={120} cy={120} r={R} fill="none" stroke="var(--soft)" strokeWidth={16} />
             <motion.circle
@@ -248,6 +248,7 @@ export function FocusTimer({
               strokeWidth={16}
               strokeLinecap="round"
               strokeDasharray={C}
+              initial={{ strokeDashoffset: C }}
               animate={{ strokeDashoffset: C * (1 - Math.max(0, Math.min(1, progress))) }}
               transition={{ duration: 0.3, ease: "linear" }}
             />
@@ -319,7 +320,7 @@ export function FocusTimer({
         </div>
       </section>
 
-      <div className="space-y-5">
+      <div className="stagger space-y-5">
         <section className="rounded-paper border border-line bg-card p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold"> Ambience</h2>

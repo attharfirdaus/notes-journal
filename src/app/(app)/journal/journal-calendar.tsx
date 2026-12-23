@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
+import { Morph } from "@/components/page-motion";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, PenLine } from "lucide-react";
 import { moodInfo } from "@/lib/journal";
@@ -39,7 +40,7 @@ export function JournalCalendar({
           <ChevronRight />
         </IconButton>
       </div>
-      <div className="grid grid-cols-7 gap-1.5 text-center">
+      <div key={month} className="wave grid grid-cols-7 gap-1.5 text-center">
         {WEEKDAYS.map((d) => (
           <div key={d} className="pb-1 text-xs font-bold text-ink-soft">
             {d}
@@ -53,6 +54,7 @@ export function JournalCalendar({
           const entry = byDate.get(date);
           const mood = moodInfo(entry?.mood);
           const future = date > today;
+          const wave = { "--i": Math.floor((lead + i) / 7) + ((lead + i) % 7) } as React.CSSProperties;
           const cell = (
             <div
               className={`flex aspect-square flex-col items-center justify-center rounded-paper border-2 text-sm font-bold transition ${
@@ -67,11 +69,13 @@ export function JournalCalendar({
             </div>
           );
           return future ? (
-            <div key={date}>{cell}</div>
+            <div key={date} style={wave}>{cell}</div>
           ) : (
-            <Link key={date} href={`/journal/${date}`} aria-label={`Journal for ${date}`}>
-              {cell}
-            </Link>
+            <Morph key={date} name={`day-${date}`}>
+              <Link href={`/journal/${date}`} aria-label={`Journal for ${date}`} style={wave}>
+                {cell}
+              </Link>
+            </Morph>
           );
         })}
       </div>

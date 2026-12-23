@@ -8,7 +8,8 @@ import type { Vibe } from "@/lib/types";
 // Deterministic pseudo-random so server and client render identical markup.
 function seeded(n: number) {
   const x = Math.sin(n * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
+  // Rounded, because the browser shortens long decimals and React then reports a mismatch.
+  return Math.round((x - Math.floor(x)) * 1000) / 1000;
 }
 
 export function VibeBackground({ vibe }: { vibe: Vibe }) {

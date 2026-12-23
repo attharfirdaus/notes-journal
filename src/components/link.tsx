@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import NextLink, { useLinkStatus } from "next/link";
+import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
 import { Spinner } from "./ui";
 
@@ -18,10 +19,17 @@ function Pending() {
   ) : null;
 }
 
-/** next/link that shows a spinner while the next page is on its way. */
+const depth = (path: string) => path.split(/[?#]/)[0].split("/").filter(Boolean).length;
+
+/** next/link that shows a spinner while the next page is on its way, and knows which way that page lies. */
 export default function Link({ className, children, ...rest }: ComponentProps<typeof NextLink>) {
+  const steps = depth(String(rest.href)) - depth(usePathname());
   return (
-    <NextLink className={clsx("relative", className)} {...rest}>
+    <NextLink
+      className={clsx("relative", className)}
+      transitionTypes={steps ? [steps > 0 ? "nav-forward" : "nav-back"] : undefined}
+      {...rest}
+    >
       {children}
       <Pending />
     </NextLink>

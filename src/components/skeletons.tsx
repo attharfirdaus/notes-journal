@@ -6,6 +6,7 @@
 // content swaps in without shifting.
 
 import clsx from "clsx";
+import { Morph } from "@/components/page-motion";
 
 /** A shimmering placeholder block. */
 export function Sk({ className }: { className?: string }) {
@@ -127,7 +128,7 @@ export function NotesSkeleton() {
   );
 }
 
-export function NoteDetailSkeleton() {
+export function NoteDetailSkeleton({ slug = "" }: { slug?: string }) {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-3 flex items-center justify-between">
@@ -138,6 +139,7 @@ export function NoteDetailSkeleton() {
           <Sk className="h-10 w-10 rounded-paper" />
         </div>
       </div>
+      <Morph name={`note-${slug}`}>
       <section className="rounded-paper border border-line bg-card p-5">
         <div className="flex items-start gap-3">
           <Sk className="h-14 w-14 shrink-0 rounded-paper" />
@@ -152,6 +154,7 @@ export function NoteDetailSkeleton() {
         </div>
         <Sk className="mt-4 h-11 w-full rounded-paper" />
       </section>
+      </Morph>
       <div className="mt-5">
         <Rows n={4} className="h-14" />
         <Sk className="mt-3 h-14 w-full rounded-paper" />
@@ -189,7 +192,7 @@ export function JournalSkeleton() {
   );
 }
 
-export function JournalEntrySkeleton() {
+export function JournalEntrySkeleton({ slug = "" }: { slug?: string }) {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-3 flex items-center justify-between">
@@ -200,6 +203,7 @@ export function JournalEntrySkeleton() {
         </div>
       </div>
       <Sk className="mb-4 h-9 w-56 rounded-paper" />
+      <Morph name={`day-${slug}`}>
       <section className="rounded-paper border border-line bg-card p-5">
         <Sk className="mb-3 h-5 w-40" />
         <div className="flex justify-between gap-1 sm:justify-start sm:gap-3">
@@ -208,6 +212,7 @@ export function JournalEntrySkeleton() {
           ))}
         </div>
       </section>
+      </Morph>
       <Sk className="mt-6 h-72 w-full rounded-paper" />
     </div>
   );

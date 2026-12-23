@@ -57,7 +57,7 @@ export function PixelsGrid({
       </div>
 
       <div className="rounded-paper border border-line bg-card p-3 sm:p-5">
-        <div className="grid gap-[3px] sm:gap-1" style={{ gridTemplateColumns: "1.5rem repeat(12, minmax(0, 1fr))" }}>
+        <div key={year} className="wave grid gap-[3px] sm:gap-1" style={{ gridTemplateColumns: "1.5rem repeat(12, minmax(0, 1fr))" }}>
           <div />
           {MONTHS.map((m, i) => (
             <div key={i} className="text-center text-xs font-black text-ink-soft">
@@ -121,7 +121,8 @@ function Row({
           background: mood ? mood.color : entry ? "var(--line)" : "var(--soft)",
           outline: date === today ? "2px solid var(--primary)" : undefined,
           opacity: future ? 0.35 : 1,
-        };
+          "--i": m + day / 2,
+        } as React.CSSProperties;
         const cls =
           "block aspect-square w-full rounded-[4px] sm:rounded-md transition hover:scale-125 hover:z-10 relative";
         if (future) return <div key={m} className={cls} style={style} />;

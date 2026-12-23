@@ -63,14 +63,10 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
       {ready.length ? (
         <section>
           <h2 className="mb-3 font-display text-xl font-bold"> Ready to open</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="stagger grid gap-3 sm:grid-cols-2">
             {ready.map((c) => (
-              <motion.div
-                key={c.id}
-                className="rounded-paper border-2 border-primary-text bg-card p-4"
-                animate={!c.opened_at ? { rotate: [0, -1.5, 1.5, -1.5, 0] } : undefined}
-                transition={{ duration: 0.6, repeat: 1, repeatDelay: 2 }}
-              >
+              <div key={c.id}>
+              <div className={clsx("capsule rounded-paper border-2 border-primary-text bg-card p-4", !c.opened_at && "rattle")}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-display text-lg font-bold">{c.title}</p>
@@ -86,7 +82,8 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
                   <LockOpen size={16} />
                   {c.opened_at ? "Read again" : "Open capsule!"}
                 </Button>
-              </motion.div>
+              </div>
+              </div>
             ))}
           </div>
         </section>
@@ -95,7 +92,7 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
       {sealed.length ? (
         <section>
           <h2 className="mb-3 font-display text-xl font-bold"> Sealed</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="stagger grid gap-3 sm:grid-cols-2">
             {sealed.map((c) => {
               const total = Date.parse(c.open_at) - Date.parse(c.created_at);
               const pct = Math.min(1, Math.max(0, (now - Date.parse(c.created_at)) / total));
@@ -123,7 +120,7 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
                       {formatDate(todayInTz(tz, new Date(c.open_at)), { year: "numeric" })}
                     </p>
                     <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-soft">
-                      <div className="h-full rounded-full bg-accent" style={{ width: `${pct * 100}%` }} />
+                      <div className="grow-x h-full rounded-full bg-accent" style={{ width: `${Math.round(pct * 100)}%` }} />
                     </div>
                   </div>
                 </div>
@@ -261,7 +258,7 @@ function CreateCapsule({
         </label>
         <div>
           <span className="mb-1.5 block text-sm font-bold text-ink-soft">How do you feel right now?</span>
-          <div className="flex gap-2">
+          <div className="stagger flex gap-2">
             {MOODS.map((m) => (
               <button
                 key={m.value}

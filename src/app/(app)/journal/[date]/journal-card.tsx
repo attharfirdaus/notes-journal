@@ -62,17 +62,18 @@ export function CardPicker({
         {all ? "All ten cards" : "Pick a card for this page"}
       </h2>
       <p className="hand mt-1 text-ink">{intro}</p>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+      <ul className="deal mt-3 grid gap-3 sm:grid-cols-3">
         {hand.map((key) => {
           const def = cardDef(key);
           return (
-            <li key={key}>
+            // A new round is a new deal, even for a card that came back.
+            <li key={`${round}-${key}`}>
               <button
                 type="button"
                 onClick={() => onPick(key)}
-                className="flex h-full w-full items-center gap-3 rounded-paper border border-edge bg-card p-3 text-left transition hover:border-ink hover:bg-soft active:brightness-95 sm:flex-col sm:items-start sm:p-4"
+                className="lift flex h-full w-full items-center gap-3 rounded-paper border border-edge bg-card p-3 text-left transition hover:border-ink hover:bg-soft active:brightness-95 sm:flex-col sm:items-start sm:p-4"
               >
-                <Sticker card={key} size={60} className="shrink-0" />
+                <Sticker card={key} size={60} className="sway shrink-0" />
                 <span className="min-w-0">
                   <span className="block font-display text-lg font-bold leading-tight">{withPet(def.name, petName)}</span>
                   <span className="mt-1 block text-sm text-ink-soft">{withPet(def.blurb, petName)}</span>
@@ -123,7 +124,7 @@ export function CardForm({
   const setItems = (items: CardItem[]) => onChange({ ...data, items });
 
   return (
-    <section className="tape rounded-paper border border-line bg-card p-4 pt-6 sm:p-6" aria-labelledby="card-title">
+    <section className="land tape rounded-paper border border-line bg-card p-4 pt-6 sm:p-6" aria-labelledby="card-title">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 id="card-title" className="font-display text-2xl font-bold leading-tight">
@@ -293,8 +294,8 @@ const SKY_ICONS: Record<string, LucideIcon> = {
 export function CardPage({ card, data, petName, onEdit }: { card: CardKey; data: CardData; petName: string; onEdit: () => void }) {
   return (
     <section aria-label={withPet(cardDef(card).name, petName)}>
-      <div className="tape relative rounded-paper border border-line bg-card p-5 pt-7 sm:p-8">
-        <Sticker card={card} size={84} className="absolute -right-2 -top-5 rotate-6 sm:-right-4" />
+      <div className="land tape relative rounded-paper border border-line bg-card p-5 pt-7 sm:p-8">
+        <Sticker card={card} size={84} className="stamp absolute -right-2 -top-5 rotate-6 sm:-right-4" />
         <div className="break-words pr-14 sm:pr-16">
           <CardBody card={card} data={data} petName={petName} />
         </div>

@@ -391,7 +391,7 @@ export function ProgressBar({ value, className, color }: { value: number; classN
 export function EmptyState({ icon, title, children }: { icon: IconName; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-paper border border-dashed border-edge px-6 py-10 text-center">
-      <Icon name={icon} size={30} strokeWidth={2} className="text-ink-soft" aria-hidden />
+      <Icon name={icon} size={30} strokeWidth={2} className="bob text-ink-soft" aria-hidden />
       <p className="hand text-ink">{title}</p>
       {children ? <div className="text-sm text-ink-soft">{children}</div> : null}
     </div>
@@ -411,7 +411,7 @@ export function PageHeader({
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 className="flex items-center gap-2.5 font-display text-3xl font-bold tracking-tight">
         {icon ? (
-          <Icon name={icon} size={26} strokeWidth={2.25} className="text-primary-text" aria-hidden />
+          <Icon name={icon} size={26} strokeWidth={2.25} className="stamp text-primary-text" aria-hidden />
         ) : null}
         {title}
       </h1>

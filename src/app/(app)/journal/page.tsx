@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
+import { Morph } from "@/components/page-motion";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
 import { cardPreview, isCardKey } from "@/lib/cards";
@@ -61,7 +62,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
             <Link
               key={href}
               href={href}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-paper border border-line bg-card px-3 py-2 font-bold transition hover:border-edge"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-paper border border-line lift bg-card px-3 py-2 font-bold transition hover:border-edge"
             >
               <Icon size={18} className="shrink-0 text-primary-text" aria-hidden /> {label}
             </Link>
@@ -88,14 +89,15 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
           <JournalCalendar entries={entries.map((e) => ({ date: e.entry_date, mood: e.mood }))} today={today} />
         </div>
       ) : (
-        <ol className="mt-5 space-y-3">
+        <ol className="stagger mt-5 space-y-3">
           {entries.map((e) => {
             const m = moodInfo(e.mood);
             return (
               <li key={e.id}>
+                <Morph name={`day-${e.entry_date}`}>
                 <Link
                   href={`/journal/${e.entry_date}`}
-                  className="flex gap-3 rounded-paper border border-line bg-card p-4 transition hover:border-edge"
+                  className="flex gap-3 rounded-paper border border-line lift bg-card p-4 transition hover:border-edge"
                 >
                   <span
                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-paper text-2xl"
@@ -136,6 +138,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
                   </span>
                   {isCardKey(e.card) && e.card_data?.done ? <Sticker card={e.card} size={48} className="shrink-0 rotate-6" /> : null}
                 </Link>
+                </Morph>
               </li>
             );
           })}

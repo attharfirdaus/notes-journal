@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
+import { Morph } from "@/components/page-motion";
 import { motion } from "motion/react";
 import { CalendarClock, Pin } from "lucide-react";
 import clsx from "clsx";
@@ -37,6 +38,7 @@ export function NoteCard({
       whileHover={{ y: -4, rotate: index % 2 ? 0.6 : -0.6 }}
       className="mb-4 break-inside-avoid"
     >
+      <Morph name={`note-${note.id}`}>
       <Link
         href={`/notes/${note.id}`}
         className={clsx(
@@ -71,7 +73,7 @@ export function NoteCard({
         {note.total ? (
           <div className="mt-3 flex items-center gap-2">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-card/70">
-              <div className="h-full rounded-full bg-ink/70" style={{ width: `${pct * 100}%` }} />
+              <div className="grow-x h-full rounded-full bg-ink/70" style={{ width: `${pct * 100}%` }} />
             </div>
             <span className="text-xs font-bold text-ink-soft">
               {note.done}/{note.total}
@@ -90,6 +92,7 @@ export function NoteCard({
         ) : null}
         {note.status === "completed" ? <p className="mt-2 text-xs font-black text-ink-soft"> All done!</p> : null}
       </Link>
+      </Morph>
     </motion.div>
   );
 }

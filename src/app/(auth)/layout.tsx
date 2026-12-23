@@ -4,7 +4,7 @@ import { Wordmark } from "@/components/wordmark";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+    <div className="stagger relative flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <Link href="/" className="mb-2 inline-flex min-h-11 items-center text-3xl">
         <Wordmark />
       </Link>

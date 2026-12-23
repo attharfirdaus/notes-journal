@@ -89,7 +89,7 @@ export default async function RecapPage({ searchParams }: PageProps<"/journal/re
           )}
         </EmptyState>
       ) : (
-        <div className="space-y-8">
+        <div key={month} className="stagger space-y-8">
           <section className="tape rounded-paper border border-line bg-card p-5 pt-8 sm:p-8">
             <p className="font-display text-3xl font-bold leading-tight sm:text-4xl">
               You wrote on {recap.days} of {outOf} day{outOf === 1 ? "" : "s"}
@@ -118,7 +118,7 @@ export default async function RecapPage({ searchParams }: PageProps<"/journal/re
           {recap.feelings.length ? (
             <section>
               <h2 className="mb-2 font-display text-xl font-bold">What you felt most</h2>
-              <ul className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+              <ul className="stagger flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 {recap.feelings.map(([name, n], i) => (
                   <li key={name} className={i === 0 ? "font-display text-3xl font-bold" : "text-lg font-bold"}>
                     {name} <span className="font-sans text-sm font-bold text-ink-soft">{n} day{n === 1 ? "" : "s"}</span>
@@ -131,10 +131,10 @@ export default async function RecapPage({ searchParams }: PageProps<"/journal/re
           {cards.length ? (
             <section>
               <h2 className="mb-3 font-display text-xl font-bold">Stickers on the pages</h2>
-              <ul className="flex flex-wrap gap-4">
+              <ul className="stagger flex flex-wrap gap-4">
                 {cards.map(({ key, n }) => (
                   <li key={key} className="w-24 text-center">
-                    <Sticker card={key} size={72} className="mx-auto" />
+                    <Sticker card={key} size={72} className="sway mx-auto" />
                     <span className="mt-1 block text-sm font-bold leading-tight">{withPet(cardDef(key).name, profile.pet_name)}</span>
                     {n > 1 ? <span className="text-sm text-ink-soft">{n} times</span> : null}
                   </li>
@@ -151,10 +151,10 @@ export default async function RecapPage({ searchParams }: PageProps<"/journal/re
                 {finds.length ? ` ${profile.pet_name} brought home:` : ""}
               </p>
               {finds.length ? (
-                <ul className="mt-3 flex flex-wrap gap-4">
+                <ul className="stagger mt-3 flex flex-wrap gap-4">
                   {finds.map((f) => (
                     <li key={f.key} className="w-20 text-center text-sm font-bold leading-tight">
-                      <FindArt item={f.key} size={56} className="mx-auto mb-1" />
+                      <FindArt item={f.key} size={56} className="sway mx-auto mb-1" />
                       {f.name}
                     </li>
                   ))}

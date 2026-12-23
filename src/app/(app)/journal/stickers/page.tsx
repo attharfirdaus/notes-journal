@@ -47,7 +47,7 @@ export default async function StickersPage() {
         {found === 0 ? (
           <p className="hand mb-6 text-center text-ink">Empty, for now. Finish a journal card and its sticker lands here.</p>
         ) : null}
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="stagger grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
           {CARDS.map((c) => {
             const dates = pages.get(c.key);
             const moods = MOODS.filter((m) => deckFor(m.value).includes(c.key)).map((m) => m.label);
@@ -56,7 +56,7 @@ export default async function StickersPage() {
               <li key={c.key} className="text-center">
                 {dates ? (
                   <Link href={`/journal/${dates[0]}`} className="block rounded-paper p-2 transition hover:bg-soft">
-                    <Sticker card={c.key} size={88} className="mx-auto" />
+                    <Sticker card={c.key} size={88} className="sway mx-auto" />
                     {name}
                     <span className="mt-0.5 block text-sm text-ink-soft">
                       {dates.length === 1 ? "On" : `${dates.length} pages, last`} {formatDate(dates[0], { weekday: undefined })}

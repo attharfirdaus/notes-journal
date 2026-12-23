@@ -4,7 +4,7 @@ import { MOODS } from "@/lib/journal";
 export function MoodMix({ counts }: { counts: Map<number, number> }) {
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
   return (
-    <div className="space-y-2">
+    <div className="stagger space-y-2">
       {[...MOODS].reverse().map((m) => {
         const n = counts.get(m.value) ?? 0;
         return (
@@ -13,7 +13,7 @@ export function MoodMix({ counts }: { counts: Map<number, number> }) {
               <m.Icon size={15} aria-hidden /> {m.label}
             </span>
             <div className="h-4 flex-1 overflow-hidden rounded-full bg-soft">
-              <div className="h-full rounded-full" style={{ background: m.color, width: total ? `${(n / total) * 100}%` : 0 }} />
+              <div className="grow-x h-full rounded-full" style={{ background: m.color, width: total ? `${(n / total) * 100}%` : 0 }} />
             </div>
             <span className="w-8 text-right text-sm font-bold text-ink-soft">{n}</span>
           </div>
