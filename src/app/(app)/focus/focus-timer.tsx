@@ -19,7 +19,7 @@ import {
 import { saveFocusSession } from "@/actions/focus";
 import { Mascot } from "@/components/mascot";
 import { FindArt } from "@/components/sticker-art";
-import { Button, IconButton, Segmented } from "@/components/ui";
+import { Button, IconButton, Segmented, Spinner } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { AmbientEngine, LAYER_GROUPS, LAYERS, type LayerId } from "@/lib/ambient";
 import { findByKey, MIN_TRIP_MINUTES, placeFor, PLACES, type Find } from "@/lib/finds";
@@ -108,6 +108,7 @@ export function FocusTimer({
   const [found, setFound] = useState<Find | null>(null);
   const [volumes, setVolumes] = useState<Partial<Record<LayerId, number>>>({});
   const [draft, setDraft] = useState<string | null>(null);
+  const [loading, setLoading] = useState<LayerId[]>([]);
   const [soundOn, setSoundOn] = useState(false);
   const engine = useRef<AmbientEngine | null>(null);
 
@@ -121,7 +122,10 @@ export function FocusTimer({
         setRemaining(saved.focus * 60000);
       }
     } catch {}
-    return () => engine.current?.close();
+    return () => {
+      engine.current?.close();
+      engine.current = null;
+    };
   }, []);
 
   const running = endsAt !== null;
@@ -220,7 +224,18 @@ export function FocusTimer({
     const e = ensureEngine();
     setVolumes(vs);
     setSoundOn(on);
-    LAYERS.forEach(({ id }) => e.setVolume(id, on ? (vs[id] ?? 0) : 0));
+    LAYERS.forEach(({ id, label }) => {
+      const loaded = e.setVolume(id, on ? (vs[id] ?? 0) : 0);
+      if (!loaded) return;
+      setLoading((ids) => [...ids, id]);
+      loaded
+        .catch(() => {
+          if (engine.current !== e) return; // the page was left meanwhile
+          setVolumes((now) => ({ ...now, [id]: 0 }));
+          toast({ icon: TriangleAlert, title: `Couldn't load ${label}`, body: "Check your connection and pick it again." });
+        })
+        .finally(() => setLoading((ids) => ids.filter((x) => x !== id)));
+    });
   };
   const chosen = LAYERS.filter((l) => volumes[l.id]);
 
@@ -370,13 +385,14 @@ export function FocusTimer({
                       key={l.id}
                       type="button"
                       aria-pressed={Boolean(volumes[l.id])}
+                      aria-busy={loading.includes(l.id) || undefined}
                       onClick={() => toggleLayer(l.id)}
                       className={clsx(
                         "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold transition active:scale-95",
                         volumes[l.id] ? "border-tone-text bg-tone-soft text-ink" : "border-edge text-ink-soft hover:bg-soft hover:text-ink",
                       )}
                     >
-                      <l.Icon size={16} aria-hidden /> {l.label}
+                      {loading.includes(l.id) ? <Spinner className="h-4 w-4" /> : <l.Icon size={16} aria-hidden />} {l.label}
                     </button>
                   ))}
                 </div>
@@ -403,7 +419,13 @@ export function FocusTimer({
             </div>
           ) : null}
           <p className="mt-3 text-xs text-ink-soft">
-            Pick one, or mix a few. All sounds are generated live in your browser.
+            Pick one, or mix a few. Recordings are from{" "}
+            <a href="https://github.com/rafaelmardojai/blanket" className="underline" target="_blank" rel="noreferrer">Blanket</a>.
+            Trimmed and softened from{" "}
+            <a href="https://freesound.org/people/alex36917/sounds/524605/" className="underline" target="_blank" rel="noreferrer">rain by alex36917</a>{" "}
+            and{" "}
+            <a href="https://freesound.org/people/Luftrum/sounds/48412/" className="underline" target="_blank" rel="noreferrer">waves by Luftrum</a>,{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" className="underline" target="_blank" rel="noreferrer">CC BY 4.0</a>.
           </p>
         </section>
 
