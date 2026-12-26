@@ -5,8 +5,10 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, ty
 import clsx from "clsx";
 import {
   AlarmClock,
+  Minus,
   Pause,
   Play,
+  Plus,
   RotateCcw,
   SkipForward,
   Timer,
@@ -51,6 +53,7 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 type Mode = "focus" | "short" | "long";
 type Durations = Record<Mode, number>;
 const DEFAULTS: Durations = { focus: 25, short: 5, long: 15 };
+const MAX_MINUTES: Durations = { focus: 180, short: 60, long: 60 };
 const SETTINGS_KEY = "tb-focus-settings";
 const MODE_META: Record<Mode, { label: string; color: string; line: string }> = {
   focus: { label: "Focus", color: "var(--primary)", line: "Deep breath. One thing at a time." },
@@ -104,6 +107,7 @@ export function FocusTimer({
   const [justFinished, setJustFinished] = useState(false);
   const [found, setFound] = useState<Find | null>(null);
   const [volumes, setVolumes] = useState<Partial<Record<LayerId, number>>>({});
+  const [draft, setDraft] = useState<string | null>(null);
   const [soundOn, setSoundOn] = useState(false);
   const engine = useRef<AmbientEngine | null>(null);
 
@@ -229,12 +233,16 @@ export function FocusTimer({
     play(vs, vs[id] ? true : soundOn && Object.values(vs).some(Boolean));
   };
 
-  const saveDurations = (d: Durations) => {
+  // The length can change until the clock has started. After that, Reset comes first.
+  const atRest = !running && remaining === total;
+  const step = mode === "short" ? 1 : 5;
+  const setMinutes = (minutes: number) => {
+    const d = { ...durations, [mode]: Math.max(1, Math.min(MAX_MINUTES[mode], minutes)) };
     setDurations(d);
+    setRemaining(d[mode] * 60000);
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(d));
     } catch {}
-    if (!running) setRemaining(d[mode] * 60000);
   };
 
   const progress = 1 - remaining / total;
@@ -253,7 +261,7 @@ export function FocusTimer({
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-      <section className="flex flex-col items-center rounded-paper border border-line bg-card p-5">
+      <section className="flex flex-col items-center self-start rounded-paper border border-line bg-card p-5 lg:sticky lg:top-8">
         <div className="w-full max-w-sm">
           <Segmented<Mode>
             label="Timer mode"
@@ -284,7 +292,37 @@ export function FocusTimer({
             <span className="font-display text-6xl font-bold tabular-nums" role="timer" aria-live="off">
               {fmt(remaining)}
             </span>
-            <span className="mt-1 text-sm font-bold text-ink-soft">{MODE_META[mode].label}</span>
+            {/* Same height either way, so the clock never jumps. */}
+            <div className="flex h-11 items-center">
+              {atRest ? (
+                <>
+                  <IconButton label="Less time" disabled={durations[mode] <= 1} onClick={() => setMinutes(Math.ceil(durations[mode] / step) * step - step)}>
+                    <Minus size={18} />
+                  </IconButton>
+                  <label className="flex items-center gap-1 text-sm font-bold text-ink-soft">
+                    <input
+                      inputMode="numeric"
+                      aria-label={`${MODE_META[mode].label} minutes`}
+                      value={draft ?? durations[mode]}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, "").slice(0, 3);
+                        setDraft(digits);
+                        if (Number(digits)) setMinutes(Number(digits));
+                      }}
+                      onFocus={(e) => e.target.select()}
+                      onBlur={() => setDraft(null)}
+                      className="h-8 w-10 rounded-paper border border-edge bg-card text-center text-base font-bold text-ink outline-none focus:border-primary-text"
+                    />
+                    min
+                  </label>
+                  <IconButton label="More time" disabled={durations[mode] >= MAX_MINUTES[mode]} onClick={() => setMinutes(Math.floor(durations[mode] / step) * step + step)}>
+                    <Plus size={18} />
+                  </IconButton>
+                </>
+              ) : (
+                <span className="text-sm font-bold text-ink-soft">{MODE_META[mode].label}</span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -312,53 +350,6 @@ export function FocusTimer({
         </div>
 
         <p className="mt-4 text-center text-sm text-ink-soft">{MODE_META[mode].line}</p>
-
-        <div data-tone="accent" className="mt-5 w-full rounded-paper bg-tone-soft p-3">
-          {in3d && place ? (
-            <SceneBoundary fallback={flatTrip}>
-              <div className="relative mb-3 h-56 overflow-hidden rounded-paper sm:h-64">
-                <Suspense fallback={<div className="flex h-full flex-col justify-end">{flatTrip}</div>}>
-                  <TripScene
-                    endsAt={endsAt}
-                    remaining={remaining}
-                    total={durations.focus * 60000}
-                    place={place}
-                    stage={stage}
-                    home={home}
-                    find={found?.key ?? null}
-                  />
-                </Suspense>
-              </div>
-            </SceneBoundary>
-          ) : (
-            flatTrip
-          )}
-          <div className="flex items-center gap-3">
-            {onTrip || (in3d && !found) ? null : found ? (
-              <FindArt item={found.key} size={70} className="shrink-0" />
-            ) : (
-              <Mascot stage={stage} mood={running ? "happy" : justFinished ? "ecstatic" : mood} size={70} label={petName} />
-            )}
-            <div className="min-w-0 text-sm">
-              <p className="font-bold" aria-live="polite">
-                {onTrip
-                  ? progress < 0.5
-                    ? `${petName} is off to the ${PLACES[place].name.toLowerCase()}`
-                    : `${petName} is on the way back`
-                  : found
-                    ? `${petName} is back with something: ${found.name.toLowerCase()}!`
-                    : mode === "focus"
-                      ? place
-                        ? `${petName} is packed for the ${PLACES[place].name.toLowerCase()}.`
-                        : `${petName} needs ${MIN_TRIP_MINUTES} minutes or more for a trip.`
-                      : `${petName} is taking a break with you.`}
-              </p>
-              <p className="text-ink-soft">
-                Today: {minutesToday} min · {round} session{round === 1 ? "" : "s"}
-              </p>
-            </div>
-          </div>
-        </div>
       </section>
 
       <div className="stagger space-y-5">
@@ -416,25 +407,51 @@ export function FocusTimer({
           </p>
         </section>
 
-        <section className="rounded-paper border border-line bg-card p-5">
-          <h2 className="mb-3 font-display text-lg font-bold"> Durations (minutes)</h2>
-          <div className="grid grid-cols-3 gap-2">
-            {(Object.keys(MODE_META) as Mode[]).map((m) => (
-              <label key={m} className="text-sm font-bold text-ink-soft">
-                {MODE_META[m].label}
-                <input
-                  type="number"
-                  min={1}
-                  max={m === "focus" ? 180 : 60}
-                  value={durations[m]}
-                  onChange={(e) => {
-                    const v = Math.max(1, Math.min(m === "focus" ? 180 : 60, Number(e.target.value) || 1));
-                    saveDurations({ ...durations, [m]: v });
-                  }}
-                  className="mt-1 h-10 w-full rounded-paper border border-edge bg-card px-2 text-center font-bold text-ink outline-none focus:border-primary-text"
-                />
-              </label>
-            ))}
+        <section data-tone="accent" className="rounded-paper border border-line bg-tone-soft p-5">
+          <h2 className="mb-3 font-display text-lg font-bold">{petName}&apos;s expedition</h2>
+          {in3d && place ? (
+            <SceneBoundary fallback={flatTrip}>
+              <div className="relative mb-3 h-56 overflow-hidden rounded-paper sm:h-64">
+                <Suspense fallback={<div className="flex h-full flex-col justify-end">{flatTrip}</div>}>
+                  <TripScene
+                    endsAt={endsAt}
+                    remaining={remaining}
+                    total={durations.focus * 60000}
+                    place={place}
+                    stage={stage}
+                    home={home}
+                    find={found?.key ?? null}
+                  />
+                </Suspense>
+              </div>
+            </SceneBoundary>
+          ) : (
+            flatTrip
+          )}
+          <div className="flex items-center gap-3">
+            {onTrip || (in3d && !found) ? null : found ? (
+              <FindArt item={found.key} size={70} className="shrink-0" />
+            ) : (
+              <Mascot stage={stage} mood={running ? "happy" : justFinished ? "ecstatic" : mood} size={70} label={petName} />
+            )}
+            <div className="min-w-0 text-sm">
+              <p className="font-bold" aria-live="polite">
+                {onTrip
+                  ? progress < 0.5
+                    ? `${petName} is off to the ${PLACES[place].name.toLowerCase()}`
+                    : `${petName} is on the way back`
+                  : found
+                    ? `${petName} is back with something: ${found.name.toLowerCase()}!`
+                    : mode === "focus"
+                      ? place
+                        ? `${petName} is packed for the ${PLACES[place].name.toLowerCase()}.`
+                        : `${petName} needs ${MIN_TRIP_MINUTES} minutes or more for a trip.`
+                      : `${petName} is taking a break with you.`}
+              </p>
+              <p className="text-ink-soft">
+                Today: {minutesToday} min · {round} session{round === 1 ? "" : "s"}
+              </p>
+            </div>
           </div>
         </section>
       </div>
