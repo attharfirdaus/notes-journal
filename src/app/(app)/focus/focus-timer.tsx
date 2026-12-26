@@ -19,7 +19,7 @@ import { Mascot } from "@/components/mascot";
 import { FindArt } from "@/components/sticker-art";
 import { Button, IconButton, Segmented } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { AmbientEngine, LAYERS, type LayerId } from "@/lib/ambient";
+import { AmbientEngine, LAYER_GROUPS, LAYERS, type LayerId } from "@/lib/ambient";
 import { findByKey, MIN_TRIP_MINUTES, placeFor, PLACES, type Find } from "@/lib/finds";
 import { celebrate } from "@/lib/fx";
 import type { PetMood, PetStage } from "@/lib/pet";
@@ -103,7 +103,7 @@ export function FocusTimer({
   const [minutesToday, setMinutesToday] = useState(focusToday);
   const [justFinished, setJustFinished] = useState(false);
   const [found, setFound] = useState<Find | null>(null);
-  const [volumes, setVolumes] = useState<Record<LayerId, number>>({ rain: 0, wind: 0, brown: 0, pink: 0, white: 0 });
+  const [volumes, setVolumes] = useState<Partial<Record<LayerId, number>>>({});
   const [soundOn, setSoundOn] = useState(false);
   const engine = useRef<AmbientEngine | null>(null);
 
@@ -212,26 +212,21 @@ export function FocusTimer({
     }
   };
 
-  const setVolume = (id: LayerId, v: number) => {
-    setVolumes((vs) => ({ ...vs, [id]: v }));
+  const play = (vs: typeof volumes, on: boolean) => {
     const e = ensureEngine();
-    if (!soundOn && v > 0) setSoundOn(true);
-    e.setVolume(id, soundOn || v > 0 ? v : 0);
+    setVolumes(vs);
+    setSoundOn(on);
+    LAYERS.forEach(({ id }) => e.setVolume(id, on ? (vs[id] ?? 0) : 0));
   };
+  const chosen = LAYERS.filter((l) => volumes[l.id]);
 
-  const toggleSound = () => {
-    const e = ensureEngine();
-    const next = !soundOn;
-    setSoundOn(next);
-    if (next) {
-      // Nothing chosen yet? Start with gentle rain.
-      const any = Object.values(volumes).some((v) => v > 0);
-      const vs = any ? volumes : { ...volumes, rain: 0.5 };
-      if (!any) setVolumes(vs);
-      (Object.keys(vs) as LayerId[]).forEach((id) => e.setVolume(id, vs[id]));
-    } else {
-      (Object.keys(volumes) as LayerId[]).forEach((id) => e.setVolume(id, 0));
-    }
+  // Nothing chosen yet? Start with gentle rain.
+  const toggleSound = () => play(chosen.length ? volumes : { rain: 0.5 }, !soundOn);
+
+  const toggleLayer = (id: LayerId) => {
+    const vs = { ...volumes, [id]: volumes[id] ? 0 : 0.5 };
+    // Adding a sound switches ambience on. Taking one away never does.
+    play(vs, vs[id] ? true : soundOn && Object.values(vs).some(Boolean));
   };
 
   const saveDurations = (d: Durations) => {
@@ -374,32 +369,50 @@ export function FocusTimer({
               {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />} {soundOn ? "On" : "Off"}
             </Button>
           </div>
-          <div className="space-y-3">
-            {LAYERS.map((l) => (
-              <label key={l.id} className="flex items-center gap-3">
-                <span
-                  className={clsx(
-                    "flex w-28 shrink-0 items-center gap-1.5 text-sm font-bold",
-                    volumes[l.id] > 0 && soundOn ? "text-ink" : "text-ink-soft",
-                  )}
-                >
-                  <l.Icon size={15} aria-hidden /> {l.label}
-                </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={volumes[l.id]}
-                  onChange={(e) => setVolume(l.id, Number(e.target.value))}
-                  className="flex-1 accent-[var(--second)] pointer-coarse:h-11"
-                  aria-label={`${l.label} volume`}
-                />
-              </label>
+          <div className="space-y-4">
+            {LAYER_GROUPS.map((g) => (
+              <div key={g.title} role="group" aria-label={g.title}>
+                <p className="mb-1.5 text-sm font-bold text-ink-soft">{g.title}</p>
+                <div className="flex flex-wrap gap-2">
+                  {g.layers.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      aria-pressed={Boolean(volumes[l.id])}
+                      onClick={() => toggleLayer(l.id)}
+                      className={clsx(
+                        "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold transition active:scale-95",
+                        volumes[l.id] ? "border-tone-text bg-tone-soft text-ink" : "border-edge text-ink-soft hover:bg-soft hover:text-ink",
+                      )}
+                    >
+                      <l.Icon size={16} aria-hidden /> {l.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
+          {chosen.length ? (
+            <div className={clsx("mt-4 space-y-1 border-t border-line pt-3", !soundOn && "opacity-60")}>
+              {chosen.map((l) => (
+                <label key={l.id} className="flex min-h-9 items-center gap-3 text-sm font-bold">
+                  <span className="w-28 shrink-0">{l.label}</span>
+                  <input
+                    type="range"
+                    min={0.05}
+                    max={1}
+                    step={0.05}
+                    value={volumes[l.id]}
+                    onChange={(e) => play({ ...volumes, [l.id]: Number(e.target.value) }, true)}
+                    className="min-w-0 flex-1 accent-[var(--second)] pointer-coarse:h-11"
+                    aria-label={`${l.label} volume`}
+                  />
+                </label>
+              ))}
+            </div>
+          ) : null}
           <p className="mt-3 text-xs text-ink-soft">
-            All sounds are generated live in your browser. Mix your own soundscape.
+            Pick one, or mix a few. All sounds are generated live in your browser.
           </p>
         </section>
 

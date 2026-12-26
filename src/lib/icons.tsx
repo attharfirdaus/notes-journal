@@ -7,7 +7,7 @@
 import { createElement } from "react";
 import {
   Squirrel,
-  AudioLines,
+
   Candy,
   Activity, Apple, Baby, Banknote, Bed, Bell, BellRing, Bike, Book, BookHeart, BookOpen, Brain,
   Briefcase, Bug, Calendar, CalendarClock, CalendarDays, Camera, Car, CheckCheck, ChefHat,
@@ -18,7 +18,7 @@ import {
   Palette, PartyPopper, PenLine, Phone, PiggyBank, Pill, Plane, Rainbow, Receipt, Rocket, Salad,
   Scissors, Search, Settings, Shirt, ShoppingCart, Smile, Snowflake, Sparkles, Sprout, Star, Stars,
   Stethoscope, StickyNote, Sun, Sunrise, Tag, Tags, Target, Tent, Timer, Trash2, TreePine, Trophy,
-  Wallet, WashingMachine, Waves, Wind, Wrench, Frown, Angry, Lock, LockOpen, Repeat,
+  Wallet, WashingMachine, Waves, Wrench, Frown, Angry, Lock, LockOpen, Repeat,
   type LucideIcon,
 } from "lucide-react";
 
@@ -115,8 +115,4 @@ export const VIBE_ICONS = {
 
 export const THEME_ICONS = {
   sunny: Sun, ocean: Waves, forest: TreePine, candy: Candy, midnight: Moon,
-} satisfies Record<string, LucideIcon>;
-
-export const AMBIENT_ICONS = {
-  rain: CloudRain, wind: Wind, brown: Waves, pink: AudioLines, white: Activity,
 } satisfies Record<string, LucideIcon>;
