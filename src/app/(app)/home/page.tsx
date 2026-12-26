@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { Morph } from "@/components/page-motion";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
 import { getActivity, getStreak } from "@/lib/home-data";
@@ -115,9 +114,10 @@ export default async function HomePage() {
           <StreakCard streak={streak} />
           <Link
             href="/journal/today"
-            className="flex items-center gap-3 rounded-paper border border-line lift bg-card p-4 transition hover:border-edge"
+            data-tone="second"
+            className="flex items-center gap-3 rounded-paper border border-tone-text/25 lift bg-tone-soft p-4 transition hover:border-edge"
           >
-            <span className="inline-flex rounded-paper bg-soft p-2.5 text-primary-text">
+            <span className="inline-flex rounded-paper bg-card p-2.5 text-tone-text">
               {todayMood ? <todayMood.Icon size={24} aria-hidden /> : <UI.journal size={24} aria-hidden />}
             </span>
             <span>
@@ -141,8 +141,8 @@ export default async function HomePage() {
           <h2 className="mb-3 font-display text-xl font-bold"> Pinned</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {pinned.map((n) => (
-              <Morph key={n.id} name={`note-${n.id}`}>
               <Link
+                key={n.id}
                 href={`/notes/${n.id}`}
                 className="rounded-paper border lift border-line p-3 font-bold transition hover:border-edge"
                 style={{ background: `color-mix(in oklab, ${n.color} var(--note-mix), var(--card))` }}
@@ -150,7 +150,6 @@ export default async function HomePage() {
                 <Icon name={n.icon} size={18} className="mr-1.5 inline-block align-[-3px]" />
                 {n.title}
               </Link>
-              </Morph>
             ))}
           </div>
         </section>

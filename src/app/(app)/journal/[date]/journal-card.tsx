@@ -23,7 +23,7 @@ function Choice({ on, onClick, children, label }: { on: boolean; onClick: () => 
       onClick={onClick}
       className={clsx(
         "min-h-9 rounded-full border px-3 py-1 text-sm font-bold transition hover:border-ink active:brightness-95 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
-        on ? "border-primary-text bg-primary/25 text-ink" : "border-edge bg-card text-ink-soft",
+        on ? "border-tone-text bg-tone-soft text-ink" : "border-edge bg-card text-ink-soft",
       )}
     >
       {children}
@@ -344,7 +344,7 @@ function CardBody({ card, data, petName }: { card: CardKey; data: CardData; petN
       return (
         <div className="space-y-3">
           <p className="flex items-center gap-3 font-display text-3xl font-bold">
-            <Sky size={40} className="shrink-0 text-primary-text" aria-hidden /> {f.sky}
+            <Sky size={40} className="shrink-0 text-tone-text" aria-hidden /> {f.sky}
           </p>
           <Text>{f.report}</Text>
           {f.tomorrow ? <div><Small>Tomorrow</Small><Text>{f.tomorrow}</Text></div> : null}

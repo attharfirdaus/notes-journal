@@ -1,20 +1,55 @@
 "use client";
 
-import { Activity, AudioLines, CloudRain, Waves, Wind, type LucideIcon } from "lucide-react";
+import {
+  Activity, AudioLines, AudioWaveform, Bird, CloudRain, Coffee, Droplets, FlameKindling, MoonStar, Waves, Wind,
+  type LucideIcon,
+} from "lucide-react";
 
-// Procedurally generated ambience. No audio files, no licensing questions.
+// Nature and rooms are real recordings: generated ones sound artificial. Sources and licences are in
+// public/ambience/CREDITS.md. Plain noise is generated.
 
-export type LayerId = "rain" | "wind" | "brown" | "pink" | "white";
+type Noise = "brown" | "pink" | "white";
+export type LayerId =
+  | "rain" | "waves" | "stream" | "wind" | "birds" | "summer-night" | "fireplace" | "coffee-shop" | Noise;
 
-export const LAYERS: { id: LayerId; label: string; Icon: LucideIcon }[] = [
-  { id: "rain", label: "Rain", Icon: CloudRain },
-  { id: "wind", label: "Wind", Icon: Wind },
-  { id: "brown", label: "Deep hum", Icon: Waves },
-  { id: "pink", label: "Soft static", Icon: AudioLines },
-  { id: "white", label: "White noise", Icon: Activity },
+/** `loop` is the loop length of the recording in seconds. Without it the layer is generated noise. */
+type LayerInfo = { id: LayerId; label: string; Icon: LucideIcon; loop?: number };
+
+export const LAYER_GROUPS: { title: string; layers: LayerInfo[] }[] = [
+  {
+    title: "Outside",
+    layers: [
+      { id: "rain", label: "Rain", Icon: CloudRain, loop: 48 },
+      { id: "waves", label: "Ocean waves", Icon: Waves, loop: 70 },
+      { id: "stream", label: "Forest stream", Icon: Droplets, loop: 60 },
+      { id: "wind", label: "Wind", Icon: Wind, loop: 60 },
+      { id: "birds", label: "Morning birds", Icon: Bird, loop: 60 },
+      { id: "summer-night", label: "Summer night", Icon: MoonStar, loop: 42 },
+    ],
+  },
+  {
+    title: "Indoors",
+    layers: [
+      { id: "fireplace", label: "Fireplace", Icon: FlameKindling, loop: 60 },
+      { id: "coffee-shop", label: "Coffee shop", Icon: Coffee, loop: 60 },
+    ],
+  },
+  {
+    title: "Steady noise",
+    layers: [
+      { id: "brown", label: "Deep hum", Icon: AudioWaveform },
+      { id: "pink", label: "Soft static", Icon: AudioLines },
+      { id: "white", label: "White noise", Icon: Activity },
+    ],
+  },
 ];
 
-function noiseBuffer(ctx: AudioContext, kind: "white" | "pink" | "brown", seconds = 4): AudioBuffer {
+export const LAYERS = LAYER_GROUPS.flatMap((g) => g.layers);
+
+/** Each recording carries this much of the other end of its loop on both sides, in seconds. */
+const MARGIN = 0.25;
+
+function noiseBuffer(ctx: AudioContext, kind: Noise, seconds = 4): AudioBuffer {
   const len = ctx.sampleRate * seconds;
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
@@ -45,116 +80,56 @@ function noiseBuffer(ctx: AudioContext, kind: "white" | "pink" | "brown", second
         out[i] = last * 3.5;
       }
     }
+    // Slow noise ends far from where it began, which clicks at the seam. Lead the last 40 ms back to the start.
+    if (kind === "brown") {
+      const tail = Math.round(ctx.sampleRate * 0.04);
+      const jump = out[len - 1] - out[0];
+      for (let i = 1; i <= tail; i++) out[len - 1 - tail + i] -= (jump * i) / tail;
+    }
   }
   return buf;
 }
 
-type Layer = { gain: GainNode; stop: () => void };
-
 export class AmbientEngine {
   private ctx: AudioContext;
   private master: GainNode;
-  private layers = new Map<LayerId, Layer>();
-  private buffers = new Map<string, AudioBuffer>();
+  private layers = new Map<LayerId, GainNode>();
 
   constructor() {
     this.ctx = new AudioContext();
     this.master = this.ctx.createGain();
     this.master.gain.value = 0.8;
-    this.master.connect(this.ctx.destination);
+    // Holds back the peaks when many layers play at once, instead of letting them clip.
+    const limiter = new DynamicsCompressorNode(this.ctx, { threshold: -8, knee: 6, ratio: 20, attack: 0.003, release: 0.25 });
+    this.master.connect(limiter).connect(this.ctx.destination);
   }
 
-  private buffer(kind: "white" | "pink" | "brown") {
-    let b = this.buffers.get(kind);
-    if (!b) {
-      b = noiseBuffer(this.ctx, kind);
-      this.buffers.set(kind, b);
-    }
-    return b;
+  private async recording(id: LayerId) {
+    const res = await fetch(`/ambience/${id}.mp3`);
+    if (!res.ok) throw new Error(`${id}: ${res.status}`);
+    return this.ctx.decodeAudioData(await res.arrayBuffer());
   }
 
-  private source(kind: "white" | "pink" | "brown") {
+  private start(id: LayerId, buffer: AudioBuffer, out: GainNode, loop?: number) {
     const src = this.ctx.createBufferSource();
-    src.buffer = this.buffer(kind);
+    src.buffer = buffer;
     src.loop = true;
-    return src;
-  }
-
-  private lfo(freq: number, depth: number, target: AudioParam) {
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.frequency.value = freq;
-    g.gain.value = depth;
-    osc.connect(g).connect(target);
-    osc.start();
-    return osc;
-  }
-
-  private build(id: LayerId): Layer {
-    const out = this.ctx.createGain();
-    out.gain.value = 0;
-    out.connect(this.master);
-    const nodes: AudioScheduledSourceNode[] = [];
-
-    if (id === "white" || id === "pink") {
-      const s = this.source(id);
-      s.connect(out);
-      nodes.push(s);
-    } else if (id === "brown") {
-      const s = this.source("brown");
-      const lp = this.ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 500;
-      s.connect(lp).connect(out);
-      nodes.push(s);
-    } else if (id === "rain") {
-      const s = this.source("pink");
-      const hp = this.ctx.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.value = 500;
-      const lp = this.ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = 7000;
-      const shimmer = this.ctx.createGain();
-      shimmer.gain.value = 0.85;
-      s.connect(hp).connect(lp).connect(shimmer).connect(out);
-      nodes.push(s, this.lfo(0.23, 0.12, shimmer.gain));
-      // Occasional heavier drops.
-      const d = this.source("white");
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.value = 2500;
-      bp.Q.value = 3;
-      const dg = this.ctx.createGain();
-      dg.gain.value = 0.25;
-      d.connect(bp).connect(dg).connect(out);
-      nodes.push(d, this.lfo(7.3, 0.2, dg.gain));
-    } else if (id === "wind") {
-      const s = this.source("brown");
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.value = 420;
-      bp.Q.value = 0.9;
-      const g = this.ctx.createGain();
-      g.gain.value = 1.2;
-      s.connect(bp).connect(g).connect(out);
-      nodes.push(s, this.lfo(0.07, 260, bp.frequency), this.lfo(0.11, 0.5, g.gain));
+    // A recording can arrive seconds after the click, so it eases in instead of breaking in.
+    const fade = new GainNode(this.ctx, { gain: 0 });
+    fade.gain.setValueAtTime(0, this.ctx.currentTime);
+    fade.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 1.5);
+    fade.connect(out);
+    if (loop) {
+      src.loopStart = MARGIN;
+      src.loopEnd = MARGIN + loop;
+      src.connect(fade);
+    } else {
+      // Noise is denser than a recording, so it plays lower to sound as loud.
+      const lower = new GainNode(this.ctx, { gain: 0.6 });
+      const soft = new BiquadFilterNode(this.ctx, { type: "lowpass", frequency: id === "brown" ? 500 : 20000 });
+      src.connect(soft).connect(lower).connect(fade);
     }
-
-    nodes.forEach((n) => {
-      try {
-        n.start();
-      } catch {}
-    });
-    return {
-      gain: out,
-      stop: () =>
-        nodes.forEach((n) => {
-          try {
-            n.stop();
-          } catch {}
-        }),
-    };
+    src.start(0, loop ? MARGIN : 0);
   }
 
   async resume() {
@@ -165,17 +140,28 @@ export class AmbientEngine {
     if (this.ctx.state === "running") await this.ctx.suspend();
   }
 
-  setVolume(id: LayerId, v: number) {
-    let layer = this.layers.get(id);
-    if (!layer && v > 0) {
-      layer = this.build(id);
-      this.layers.set(id, layer);
+  /** Returns a promise only when the recording still has to be fetched. It rejects if that fails. */
+  setVolume(id: LayerId, v: number): Promise<void> | undefined {
+    let out = this.layers.get(id);
+    let loading: Promise<void> | undefined;
+    if (!out && v > 0) {
+      const gain = new GainNode(this.ctx, { gain: 0 });
+      gain.connect(this.master);
+      this.layers.set(id, gain);
+      out = gain;
+      const loop = LAYERS.find((l) => l.id === id)?.loop;
+      if (loop) {
+        loading = this.recording(id).then(
+          (b) => this.start(id, b, gain, loop),
+          (e) => {
+            this.layers.delete(id); // so the next try fetches again
+            throw e;
+          },
+        );
+      } else this.start(id, noiseBuffer(this.ctx, id as Noise), gain);
     }
-    if (layer) layer.gain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.3);
-  }
-
-  setMaster(v: number) {
-    this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.2);
+    out?.gain.setTargetAtTime(v, this.ctx.currentTime, 0.3);
+    return loading;
   }
 
   // Arpeggio diulang 3x (~4 detik) supaya terdengar meski sedang tidak di depan layar.
@@ -200,7 +186,6 @@ export class AmbientEngine {
   }
 
   close() {
-    this.layers.forEach((l) => l.stop());
     void this.ctx.close();
   }
 }

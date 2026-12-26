@@ -66,7 +66,7 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
           <div className="stagger grid gap-3 sm:grid-cols-2">
             {ready.map((c) => (
               <div key={c.id}>
-              <div className={clsx("capsule rounded-paper border-2 border-primary-text bg-card p-4", !c.opened_at && "rattle")}>
+              <div className={clsx("capsule rounded-paper border-2 border-tone-text bg-card p-4", !c.opened_at && "rattle")}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-display text-lg font-bold">{c.title}</p>
@@ -102,7 +102,7 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
                   className="relative overflow-hidden rounded-paper border border-line bg-card p-4"
                 >
                   <div
-                    className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent,transparent_12px,var(--soft)_12px,var(--soft)_24px)] opacity-60"
+                    className="absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent,transparent_12px,var(--tone-soft)_12px,var(--tone-soft)_24px)] opacity-60"
                     aria-hidden
                   />
                   <div className="relative">
@@ -120,7 +120,7 @@ export function Capsules({ capsules, tz }: { capsules: TimeCapsule[]; tz: string
                       {formatDate(todayInTz(tz, new Date(c.open_at)), { year: "numeric" })}
                     </p>
                     <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-soft">
-                      <div className="grow-x h-full rounded-full bg-accent" style={{ width: `${Math.round(pct * 100)}%` }} />
+                      <div className="grow-x h-full rounded-full bg-tone" style={{ width: `${Math.round(pct * 100)}%` }} />
                     </div>
                   </div>
                 </div>
@@ -287,7 +287,7 @@ function CreateCapsule({
                 onClick={() => setDate(addDays(today, p.days))}
                 className={clsx(
                   "rounded-full border pointer-coarse:min-h-11 px-3 py-1 text-sm font-bold",
-                  date === addDays(today, p.days) ? "border-primary-text bg-primary/25" : "border-line",
+                  date === addDays(today, p.days) ? "border-tone-text bg-tone-soft" : "border-line",
                 )}
               >
                 {p.label}

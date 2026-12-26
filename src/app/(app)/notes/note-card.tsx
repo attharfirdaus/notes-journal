@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "@/components/link";
-import { Morph } from "@/components/page-motion";
 import { motion } from "motion/react";
 import { CalendarClock, Pin } from "lucide-react";
 import clsx from "clsx";
@@ -38,7 +37,6 @@ export function NoteCard({
       whileHover={{ y: -4, rotate: index % 2 ? 0.6 : -0.6 }}
       className="mb-4 break-inside-avoid"
     >
-      <Morph name={`note-${note.id}`}>
       <Link
         href={`/notes/${note.id}`}
         className={clsx(
@@ -92,7 +90,6 @@ export function NoteCard({
         ) : null}
         {note.status === "completed" ? <p className="mt-2 text-xs font-black text-ink-soft"> All done!</p> : null}
       </Link>
-      </Morph>
     </motion.div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
 import Link from "@/components/link";
-import { Morph } from "@/components/page-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
@@ -229,7 +228,6 @@ export function NoteEditor(props: Props) {
         </div>
       </div>
 
-      <Morph name={`note-${note.id}`}>
       <motion.section
         layout
         className="rounded-paper border border-line p-5"
@@ -311,7 +309,6 @@ export function NoteEditor(props: Props) {
           </div>
         ) : null}
       </motion.section>
-      </Morph>
 
       {showDue ? <PushNudge hasDue={items.some((i) => i.due_at)} /> : null}
 
@@ -425,7 +422,7 @@ export function NoteEditor(props: Props) {
               onClick={() => patchNote({ icon: key })}
               className={clsx(
                 "flex items-center justify-center rounded-paper p-2 transition hover:scale-110",
-                note.icon === key ? "bg-primary/30 text-ink" : "text-ink-soft",
+                note.icon === key ? "bg-tone-soft text-ink" : "text-ink-soft",
               )}
               aria-label={key.replace(/-/g, " ")}
               title={key.replace(/-/g, " ")}
@@ -467,7 +464,7 @@ export function NoteEditor(props: Props) {
               const res = await deleteNote(note.id);
               if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
               toast({ icon: Trash2, title: "Note deleted" });
-              router.push("/notes", { transitionTypes: ["nav-back"] });
+              router.push("/notes", { transitionTypes: ["turn-back"] });
             }
             }
           >
@@ -958,7 +955,7 @@ function PushNudge({ hasDue }: { hasDue: boolean }) {
       animate={{ opacity: 1, y: 0 }}
       className="mt-4 flex items-center gap-3 rounded-paper border border-line bg-card p-3"
     >
-      <BellRing size={22} className="shrink-0 text-primary-text" aria-hidden />
+      <BellRing size={22} className="shrink-0 text-tone-text" aria-hidden />
       <p className="flex-1 text-sm font-semibold">Want a ping before deadlines, even when Keepsake is closed?</p>
       <Button size="sm" onClick={push.subscribe} loading={push.busy}>
         Turn on

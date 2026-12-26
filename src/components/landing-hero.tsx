@@ -21,7 +21,7 @@ export function LandingHero() {
         <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">
           Keep it close.
           <br />
-          <em>Never forget.</em>
+          <em className="underline decoration-second decoration-[0.09em] underline-offset-[0.12em]">Never forget.</em>
         </h1>
         <p className="mt-5 max-w-md text-lg text-ink-soft">
           A scrapbook for your days. Jot a list, set a deadline, write a line about today, and a squirrel named Pip

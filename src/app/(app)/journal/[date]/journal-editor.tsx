@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "@/components/link";
-import { Morph } from "@/components/page-motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
@@ -220,10 +219,10 @@ export function JournalEditor({
           <ChevronLeft size={18} /> Journal
         </Link>
         <div className="flex items-center gap-1">
-          <IconButton label="Previous day" onClick={async () => router.push(`/journal/${addDays(date, -1)}`, { transitionTypes: ["nav-back"] })}>
+          <IconButton label="Previous day" onClick={async () => router.push(`/journal/${addDays(date, -1)}`, { transitionTypes: ["turn-back"] })}>
             <ChevronLeft size={20} />
           </IconButton>
-          <IconButton label="Next day" disabled={isToday} onClick={async () => router.push(`/journal/${addDays(date, 1)}`, { transitionTypes: ["nav-forward"] })}>
+          <IconButton label="Next day" disabled={isToday} onClick={async () => router.push(`/journal/${addDays(date, 1)}`)}>
             <ChevronRight size={20} />
           </IconButton>
           {exists ? (
@@ -248,7 +247,6 @@ export function JournalEditor({
         ) : null}
       </header>
 
-      <Morph name={`day-${date}`}>
       <section className="rounded-paper border border-line bg-card p-5">
         <p className="mb-3 font-bold">How are you feeling?</p>
         <div className="flex justify-between gap-1 sm:justify-start sm:gap-3" role="radiogroup" aria-label="Mood">
@@ -281,7 +279,6 @@ export function JournalEditor({
           })}
         </div>
       </section>
-      </Morph>
 
       <div ref={stageRef} tabIndex={-1} className="mt-6 scroll-mt-24 outline-none">
         {card && data ? (
@@ -314,9 +311,9 @@ export function JournalEditor({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="mt-4 flex items-center gap-3 rounded-paper border-2 border-dashed border-line bg-soft/60 p-3"
+                className="mt-4 flex items-center gap-3 rounded-paper border-2 border-dashed border-tone-text/40 bg-tone-soft p-3"
               >
-                <Lightbulb size={22} className="shrink-0 text-primary-text" aria-hidden />
+                <Lightbulb size={22} className="shrink-0 text-tone-text" aria-hidden />
                 <p className="flex-1 font-semibold italic">{prompt}</p>
                 <IconButton label="Another prompt" onClick={() => setPrompt(randomPrompt(prompt))}>
                   <Shuffle size={18} />
@@ -411,7 +408,7 @@ export function JournalEditor({
                 onClick={() => setFeelings((xs) => (on ? xs.filter((x) => x !== f) : [...xs, f].slice(0, 10)))}
                 className={clsx(
                   "rounded-full border pointer-coarse:min-h-11 px-3 py-1 text-sm font-bold transition hover:border-edge",
-                  on ? "border-primary-text bg-primary/25" : "border-line bg-card text-ink-soft",
+                  on ? "border-tone-text bg-tone-soft" : "border-line bg-card text-ink-soft",
                 )}
               >
                 {f}
@@ -445,7 +442,7 @@ export function JournalEditor({
               const res = await deleteJournal(date);
               if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
               toast({ icon: Trash2, title: "Entry deleted" });
-              router.push("/journal", { transitionTypes: ["nav-back"] });
+              router.push("/journal", { transitionTypes: ["turn-back"] });
             }
             }
           >

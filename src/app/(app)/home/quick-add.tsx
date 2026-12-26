@@ -48,7 +48,7 @@ export function QuickAdd() {
         }}
         className="flex items-center gap-2"
       >
-        <PenLine className="shrink-0 text-primary-text" size={20} aria-hidden />
+        <PenLine data-tone="accent" className="shrink-0 text-tone-text" size={20} aria-hidden />
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}

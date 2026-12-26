@@ -17,7 +17,9 @@ import {
   Tags,
   Timer,
 } from "lucide-react";
+import { turnTo } from "./page-motion";
 import { NotificationBell, useNotificationPoller } from "./notification-bell";
+import { toneFor } from "@/lib/tones";
 import { ServiceWorker } from "./service-worker";
 import { Wordmark } from "./wordmark";
 
@@ -80,6 +82,8 @@ export function AppNav() {
             <Link
               key={item.href}
               href={item.href}
+              transitionTypes={turnTo(path, item.href)}
+              data-tone={toneFor(item.href)}
               className={clsx(
                 "relative flex items-center gap-3 rounded-paper px-3 py-2.5 font-bold transition",
                 active ? "text-ink" : "text-ink-soft hover:bg-soft hover:text-ink",
@@ -88,11 +92,13 @@ export function AppNav() {
               {active ? (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-0 rounded-paper border border-line bg-soft"
+                  className="absolute inset-0 rounded-paper border border-tone-text/40 bg-tone-soft"
                   transition={{ type: "spring", stiffness: 500, damping: 38 }}
                 />
               ) : null}
-              <Icon size={20} className={clsx("relative", active && "pop-in")} />
+              <span className={clsx("relative -my-1 inline-flex rounded-paper p-1.5 text-tone-text", active ? "pop-in bg-card" : "bg-tone-soft")}>
+                <Icon size={18} aria-hidden />
+              </span>
               <span className="relative flex-1">{item.label}</span>
               <NavSpinner className="relative" />
             </Link>
@@ -128,15 +134,17 @@ export function AppNav() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  transitionTypes={turnTo(path, item.href)}
+                  data-tone={toneFor(item.href)}
                   className={clsx(
                     "relative flex w-16 flex-col items-center gap-0.5 rounded-paper py-1.5 text-[11px] font-bold",
                     active ? "text-ink" : "text-ink-soft",
                   )}
                 >
                   {active ? (
-                    <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-paper border border-line bg-soft" />
+                    <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-paper border border-tone-text/40 bg-tone-soft" />
                   ) : null}
-                  <Icon size={22} className={clsx("relative", active && "pop-in")} />
+                  <Icon size={22} className={clsx("relative text-tone-text", active && "pop-in")} />
                   <span className="relative">{item.label}</span>
                   {/* Out of flow so it can never shift the label off centre. */}
                   <NavSpinner className="absolute right-1 top-1 h-2.5 w-2.5" />
@@ -177,12 +185,14 @@ export function AppNav() {
                         <Link
                           href={item.href}
                           onClick={() => setMoreOpen(false)}
+                          transitionTypes={turnTo(path, item.href)}
+                          data-tone={toneFor(item.href)}
                           className={clsx(
                             "flex items-center gap-3 rounded-paper px-3 py-2.5 font-bold",
-                            isActive(path, item.href) ? "bg-soft" : "hover:bg-soft",
+                            isActive(path, item.href) ? "bg-tone-soft" : "hover:bg-soft",
                           )}
                         >
-                          <Icon size={18} /> {item.label}
+                          <Icon size={18} className="text-tone-text" /> {item.label}
                         </Link>
                       </li>
                     );

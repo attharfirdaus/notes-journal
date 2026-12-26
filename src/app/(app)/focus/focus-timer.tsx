@@ -5,8 +5,10 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, ty
 import clsx from "clsx";
 import {
   AlarmClock,
+  Minus,
   Pause,
   Play,
+  Plus,
   RotateCcw,
   SkipForward,
   Timer,
@@ -17,9 +19,9 @@ import {
 import { saveFocusSession } from "@/actions/focus";
 import { Mascot } from "@/components/mascot";
 import { FindArt } from "@/components/sticker-art";
-import { Button, IconButton, Segmented } from "@/components/ui";
+import { Button, IconButton, Segmented, Spinner } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { AmbientEngine, LAYERS, type LayerId } from "@/lib/ambient";
+import { AmbientEngine, LAYER_GROUPS, LAYERS, type LayerId } from "@/lib/ambient";
 import { findByKey, MIN_TRIP_MINUTES, placeFor, PLACES, type Find } from "@/lib/finds";
 import { celebrate } from "@/lib/fx";
 import type { PetMood, PetStage } from "@/lib/pet";
@@ -51,11 +53,12 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 type Mode = "focus" | "short" | "long";
 type Durations = Record<Mode, number>;
 const DEFAULTS: Durations = { focus: 25, short: 5, long: 15 };
+const MAX_MINUTES: Durations = { focus: 180, short: 60, long: 60 };
 const SETTINGS_KEY = "tb-focus-settings";
 const MODE_META: Record<Mode, { label: string; color: string; line: string }> = {
   focus: { label: "Focus", color: "var(--primary)", line: "Deep breath. One thing at a time." },
-  short: { label: "Short break", color: "var(--accent)", line: "Stretch, sip some water, look outside." },
-  long: { label: "Long break", color: "var(--pet)", line: "You earned a proper rest!" },
+  short: { label: "Short break", color: "var(--second)", line: "Stretch, sip some water, look outside." },
+  long: { label: "Long break", color: "var(--accent)", line: "You earned a proper rest!" },
 };
 
 function fmt(ms: number) {
@@ -103,7 +106,9 @@ export function FocusTimer({
   const [minutesToday, setMinutesToday] = useState(focusToday);
   const [justFinished, setJustFinished] = useState(false);
   const [found, setFound] = useState<Find | null>(null);
-  const [volumes, setVolumes] = useState<Record<LayerId, number>>({ rain: 0, wind: 0, brown: 0, pink: 0, white: 0 });
+  const [volumes, setVolumes] = useState<Partial<Record<LayerId, number>>>({});
+  const [draft, setDraft] = useState<string | null>(null);
+  const [loading, setLoading] = useState<LayerId[]>([]);
   const [soundOn, setSoundOn] = useState(false);
   const engine = useRef<AmbientEngine | null>(null);
 
@@ -117,7 +122,10 @@ export function FocusTimer({
         setRemaining(saved.focus * 60000);
       }
     } catch {}
-    return () => engine.current?.close();
+    return () => {
+      engine.current?.close();
+      engine.current = null;
+    };
   }, []);
 
   const running = endsAt !== null;
@@ -212,34 +220,44 @@ export function FocusTimer({
     }
   };
 
-  const setVolume = (id: LayerId, v: number) => {
-    setVolumes((vs) => ({ ...vs, [id]: v }));
+  const play = (vs: typeof volumes, on: boolean) => {
     const e = ensureEngine();
-    if (!soundOn && v > 0) setSoundOn(true);
-    e.setVolume(id, soundOn || v > 0 ? v : 0);
+    setVolumes(vs);
+    setSoundOn(on);
+    LAYERS.forEach(({ id, label }) => {
+      const loaded = e.setVolume(id, on ? (vs[id] ?? 0) : 0);
+      if (!loaded) return;
+      setLoading((ids) => [...ids, id]);
+      loaded
+        .catch(() => {
+          if (engine.current !== e) return; // the page was left meanwhile
+          setVolumes((now) => ({ ...now, [id]: 0 }));
+          toast({ icon: TriangleAlert, title: `Couldn't load ${label}`, body: "Check your connection and pick it again." });
+        })
+        .finally(() => setLoading((ids) => ids.filter((x) => x !== id)));
+    });
+  };
+  const chosen = LAYERS.filter((l) => volumes[l.id]);
+
+  // Nothing chosen yet? Start with gentle rain.
+  const toggleSound = () => play(chosen.length ? volumes : { rain: 0.5 }, !soundOn);
+
+  const toggleLayer = (id: LayerId) => {
+    const vs = { ...volumes, [id]: volumes[id] ? 0 : 0.5 };
+    // Adding a sound switches ambience on. Taking one away never does.
+    play(vs, vs[id] ? true : soundOn && Object.values(vs).some(Boolean));
   };
 
-  const toggleSound = () => {
-    const e = ensureEngine();
-    const next = !soundOn;
-    setSoundOn(next);
-    if (next) {
-      // Nothing chosen yet? Start with gentle rain.
-      const any = Object.values(volumes).some((v) => v > 0);
-      const vs = any ? volumes : { ...volumes, rain: 0.5 };
-      if (!any) setVolumes(vs);
-      (Object.keys(vs) as LayerId[]).forEach((id) => e.setVolume(id, vs[id]));
-    } else {
-      (Object.keys(volumes) as LayerId[]).forEach((id) => e.setVolume(id, 0));
-    }
-  };
-
-  const saveDurations = (d: Durations) => {
+  // The length can change until the clock has started. After that, Reset comes first.
+  const atRest = !running && remaining === total;
+  const step = mode === "short" ? 1 : 5;
+  const setMinutes = (minutes: number) => {
+    const d = { ...durations, [mode]: Math.max(1, Math.min(MAX_MINUTES[mode], minutes)) };
     setDurations(d);
+    setRemaining(d[mode] * 60000);
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(d));
     } catch {}
-    if (!running) setRemaining(d[mode] * 60000);
   };
 
   const progress = 1 - remaining / total;
@@ -258,7 +276,7 @@ export function FocusTimer({
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-      <section className="flex flex-col items-center rounded-paper border border-line bg-card p-5">
+      <section className="flex flex-col items-center self-start rounded-paper border border-line bg-card p-5 lg:sticky lg:top-8">
         <div className="w-full max-w-sm">
           <Segmented<Mode>
             label="Timer mode"
@@ -289,7 +307,37 @@ export function FocusTimer({
             <span className="font-display text-6xl font-bold tabular-nums" role="timer" aria-live="off">
               {fmt(remaining)}
             </span>
-            <span className="mt-1 text-sm font-bold text-ink-soft">{MODE_META[mode].label}</span>
+            {/* Same height either way, so the clock never jumps. */}
+            <div className="flex h-11 items-center">
+              {atRest ? (
+                <>
+                  <IconButton label="Less time" disabled={durations[mode] <= 1} onClick={() => setMinutes(Math.ceil(durations[mode] / step) * step - step)}>
+                    <Minus size={18} />
+                  </IconButton>
+                  <label className="flex items-center gap-1 text-sm font-bold text-ink-soft">
+                    <input
+                      inputMode="numeric"
+                      aria-label={`${MODE_META[mode].label} minutes`}
+                      value={draft ?? durations[mode]}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, "").slice(0, 3);
+                        setDraft(digits);
+                        if (Number(digits)) setMinutes(Number(digits));
+                      }}
+                      onFocus={(e) => e.target.select()}
+                      onBlur={() => setDraft(null)}
+                      className="h-8 w-10 rounded-paper border border-edge bg-card text-center text-base font-bold text-ink outline-none focus:border-primary-text"
+                    />
+                    min
+                  </label>
+                  <IconButton label="More time" disabled={durations[mode] >= MAX_MINUTES[mode]} onClick={() => setMinutes(Math.floor(durations[mode] / step) * step + step)}>
+                    <Plus size={18} />
+                  </IconButton>
+                </>
+              ) : (
+                <span className="text-sm font-bold text-ink-soft">{MODE_META[mode].label}</span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -317,8 +365,72 @@ export function FocusTimer({
         </div>
 
         <p className="mt-4 text-center text-sm text-ink-soft">{MODE_META[mode].line}</p>
+      </section>
 
-        <div className="mt-5 w-full rounded-paper bg-soft p-3">
+      <div className="stagger space-y-5">
+        <section className="rounded-paper border border-line bg-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold"> Ambience</h2>
+            <Button size="sm" variant={soundOn ? "primary" : "soft"} onClick={toggleSound}>
+              {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />} {soundOn ? "On" : "Off"}
+            </Button>
+          </div>
+          <div className="space-y-4">
+            {LAYER_GROUPS.map((g) => (
+              <div key={g.title} role="group" aria-label={g.title}>
+                <p className="mb-1.5 text-sm font-bold text-ink-soft">{g.title}</p>
+                <div className="flex flex-wrap gap-2">
+                  {g.layers.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      aria-pressed={Boolean(volumes[l.id])}
+                      aria-busy={loading.includes(l.id) || undefined}
+                      onClick={() => toggleLayer(l.id)}
+                      className={clsx(
+                        "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold transition active:scale-95",
+                        volumes[l.id] ? "border-tone-text bg-tone-soft text-ink" : "border-edge text-ink-soft hover:bg-soft hover:text-ink",
+                      )}
+                    >
+                      {loading.includes(l.id) ? <Spinner className="h-4 w-4" /> : <l.Icon size={16} aria-hidden />} {l.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          {chosen.length ? (
+            <div className={clsx("mt-4 space-y-1 border-t border-line pt-3", !soundOn && "opacity-60")}>
+              {chosen.map((l) => (
+                <label key={l.id} className="flex min-h-9 items-center gap-3 text-sm font-bold">
+                  <span className="w-28 shrink-0">{l.label}</span>
+                  <input
+                    type="range"
+                    min={0.05}
+                    max={1}
+                    step={0.05}
+                    value={volumes[l.id]}
+                    onChange={(e) => play({ ...volumes, [l.id]: Number(e.target.value) }, true)}
+                    className="min-w-0 flex-1 accent-[var(--second)] pointer-coarse:h-11"
+                    aria-label={`${l.label} volume`}
+                  />
+                </label>
+              ))}
+            </div>
+          ) : null}
+          <p className="mt-3 text-xs text-ink-soft">
+            Pick one, or mix a few. Recordings are from{" "}
+            <a href="https://github.com/rafaelmardojai/blanket" className="underline" target="_blank" rel="noreferrer">Blanket</a>.
+            Trimmed and softened from{" "}
+            <a href="https://freesound.org/people/alex36917/sounds/524605/" className="underline" target="_blank" rel="noreferrer">rain by alex36917</a>{" "}
+            and{" "}
+            <a href="https://freesound.org/people/Luftrum/sounds/48412/" className="underline" target="_blank" rel="noreferrer">waves by Luftrum</a>,{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" className="underline" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+          </p>
+        </section>
+
+        <section data-tone="accent" className="rounded-paper border border-line bg-tone-soft p-5">
+          <h2 className="mb-3 font-display text-lg font-bold">{petName}&apos;s expedition</h2>
           {in3d && place ? (
             <SceneBoundary fallback={flatTrip}>
               <div className="relative mb-3 h-56 overflow-hidden rounded-paper sm:h-64">
@@ -362,66 +474,6 @@ export function FocusTimer({
                 Today: {minutesToday} min · {round} session{round === 1 ? "" : "s"}
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="stagger space-y-5">
-        <section className="rounded-paper border border-line bg-card p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold"> Ambience</h2>
-            <Button size="sm" variant={soundOn ? "primary" : "soft"} onClick={toggleSound}>
-              {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />} {soundOn ? "On" : "Off"}
-            </Button>
-          </div>
-          <div className="space-y-3">
-            {LAYERS.map((l) => (
-              <label key={l.id} className="flex items-center gap-3">
-                <span
-                  className={clsx(
-                    "flex w-28 shrink-0 items-center gap-1.5 text-sm font-bold",
-                    volumes[l.id] > 0 && soundOn ? "text-ink" : "text-ink-soft",
-                  )}
-                >
-                  <l.Icon size={15} aria-hidden /> {l.label}
-                </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={volumes[l.id]}
-                  onChange={(e) => setVolume(l.id, Number(e.target.value))}
-                  className="flex-1 accent-[var(--primary)] pointer-coarse:h-11"
-                  aria-label={`${l.label} volume`}
-                />
-              </label>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-ink-soft">
-            All sounds are generated live in your browser. Mix your own soundscape.
-          </p>
-        </section>
-
-        <section className="rounded-paper border border-line bg-card p-5">
-          <h2 className="mb-3 font-display text-lg font-bold"> Durations (minutes)</h2>
-          <div className="grid grid-cols-3 gap-2">
-            {(Object.keys(MODE_META) as Mode[]).map((m) => (
-              <label key={m} className="text-sm font-bold text-ink-soft">
-                {MODE_META[m].label}
-                <input
-                  type="number"
-                  min={1}
-                  max={m === "focus" ? 180 : 60}
-                  value={durations[m]}
-                  onChange={(e) => {
-                    const v = Math.max(1, Math.min(m === "focus" ? 180 : 60, Number(e.target.value) || 1));
-                    saveDurations({ ...durations, [m]: v });
-                  }}
-                  className="mt-1 h-10 w-full rounded-paper border border-edge bg-card px-2 text-center font-bold text-ink outline-none focus:border-primary-text"
-                />
-              </label>
-            ))}
           </div>
         </section>
       </div>

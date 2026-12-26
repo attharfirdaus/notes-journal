@@ -10,7 +10,7 @@ function motionAllowed(): boolean {
 
 function themeColors(): string[] {
   const s = getComputedStyle(document.documentElement);
-  return ["--primary", "--accent", "--pet", "--line"].map((v) => s.getPropertyValue(v).trim()).filter(Boolean);
+  return ["--primary", "--second", "--accent", "--pet", "--line"].map((v) => s.getPropertyValue(v).trim()).filter(Boolean);
 }
 
 export function celebrate(kind: "small" | "big" = "small", origin?: { x: number; y: number }) {
