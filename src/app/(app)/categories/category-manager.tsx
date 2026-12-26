@@ -214,7 +214,7 @@ function CategoryForm({
                 onClick={() => setIcon(key)}
                 aria-label={key.replace(/-/g, " ")}
                 title={key.replace(/-/g, " ")}
-                className={`rounded-paper p-2 transition hover:scale-110 ${icon === key ? "bg-primary/30 text-ink" : "text-ink-soft"}`}
+                className={`rounded-paper p-2 transition hover:scale-110 ${icon === key ? "bg-tone-soft text-ink" : "text-ink-soft"}`}
               >
                 <Icon name={key} size={18} />
               </button>

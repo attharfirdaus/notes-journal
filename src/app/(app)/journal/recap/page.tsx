@@ -98,7 +98,7 @@ export default async function RecapPage({ searchParams }: PageProps<"/journal/re
             {best ? (
               <Link
                 href={`/journal/${best.entry_date}`}
-                className="mt-5 block rounded-paper bg-soft p-4 transition hover:brightness-95"
+                className="mt-5 block rounded-paper bg-tone-soft p-4 transition hover:brightness-95"
               >
                 <span className="block text-sm font-bold text-ink-soft">
                   A page worth rereading, {formatDate(best.entry_date, { weekday: "long", month: "long" })}

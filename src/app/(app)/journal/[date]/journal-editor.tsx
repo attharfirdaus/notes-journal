@@ -314,9 +314,9 @@ export function JournalEditor({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="mt-4 flex items-center gap-3 rounded-paper border-2 border-dashed border-line bg-soft/60 p-3"
+                className="mt-4 flex items-center gap-3 rounded-paper border-2 border-dashed border-tone-text/40 bg-tone-soft p-3"
               >
-                <Lightbulb size={22} className="shrink-0 text-primary-text" aria-hidden />
+                <Lightbulb size={22} className="shrink-0 text-tone-text" aria-hidden />
                 <p className="flex-1 font-semibold italic">{prompt}</p>
                 <IconButton label="Another prompt" onClick={() => setPrompt(randomPrompt(prompt))}>
                   <Shuffle size={18} />
@@ -411,7 +411,7 @@ export function JournalEditor({
                 onClick={() => setFeelings((xs) => (on ? xs.filter((x) => x !== f) : [...xs, f].slice(0, 10)))}
                 className={clsx(
                   "rounded-full border pointer-coarse:min-h-11 px-3 py-1 text-sm font-bold transition hover:border-edge",
-                  on ? "border-primary-text bg-primary/25" : "border-line bg-card text-ink-soft",
+                  on ? "border-tone-text bg-tone-soft" : "border-line bg-card text-ink-soft",
                 )}
               >
                 {f}

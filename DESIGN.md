@@ -11,10 +11,17 @@ Design Read: aplikasi catatan dan jurnal pribadi untuk pengguna perorangan, deng
 ## Keputusan dan alasannya
 
 - **Kertas, bukan kartu melayang.** Permukaan datar dengan garis tepi tipis dan sudut 6px, seperti potongan kertas. Bayangan hanya untuk yang benar-benar di atas halaman: modal, toast, menu, dan item yang sedang diseret.
-- **Pita perekat (motif identitas).** Satu potong pita semi-transparan menempel di elemen utama tiap layar (kartu maskot di Home, kartu auth, contoh di landing). Satu per layar, supaya tetap jadi penanda, bukan hiasan.
+- **Pita perekat (motif identitas).** Satu potong pita semi-transparan bergaris dua warna pasangan tema menempel di elemen utama tiap layar (kartu maskot di Home, kartu auth, contoh di landing). Satu per layar, supaya tetap jadi penanda, bukan hiasan.
 - **Tulisan tangan untuk catatan pinggir.** Caveat dipakai hanya untuk ucapan maskot dan anotasi singkat, minimal 20px. Alasannya: itu suara "seseorang menulis di album".
 - **Fraunces untuk judul.** Serif lembut bernuansa buku lama, cocok dengan album kenangan. Nunito tetap untuk teks isi karena bulat dan mudah dibaca di ukuran kecil.
-- **Warna.** Lima tema tetap ada (fitur pengguna). Tiap tema: latar kertas, satu warna utama untuk tombol utama, satu aksen untuk pita. Teks dan ikon berwarna memakai `primary-text`, versi gelap dari warna utama yang lolos 4.5:1. Merah bahaya satu token (`danger`).
+- **Warna.** Lima tema tetap ada (fitur pengguna). Tiap tema punya satu warna dominan, satu pendamping (`second`), dan satu aksen hangat (`accent`). Warna dominan memegang latar, garis, tombol utama, dan cincin fokus, jadi tema tetap langsung dikenali. Palet dipilih dari katalog ui-ux-pro-max lalu dilembutkan supaya cocok dengan kertas:
+  - Sunny: jingga, biru langit pagi, kuning bunga matahari. Langit mendinginkan jingga.
+  - Ocean: biru, koral, pasir. Koral adalah lawan hangat dari biru.
+  - Forest: hijau, beri liar, madu. Beri memecah hijau, madu menghangatkannya.
+  - Candy: merah muda, aqua, lemon. Aqua adalah lawan segar dari merah muda.
+  - Midnight: ungu, hijau aurora, emas bulan. Aurora dan bulan adalah cahaya di langit malam.
+- **Warna sebagai pembatas indeks.** Pendamping dan aksen menandai area, seperti pembatas di binder: Journal, Year in Pixels, dan Time Capsules memakai pendamping; Notes dan Categories memakai aksen; sisanya warna tema. Pemetaannya ada di `src/lib/tones.ts`, dan komponen cukup memakai `tone`, `tone-soft`, `tone-text`. Nama dan ikon selalu ikut, jadi warna tidak pernah menjadi satu-satunya penanda.
+- **Kontras.** Teks dan ikon berwarna memakai versi `-text` yang lolos 4.5:1 di semua kertas, diuji di `themes.test.ts`. Merah bahaya satu token (`danger`).
 - **Bentuk.** Kertas 6px (kartu, input, modal). Tombol 10px. Pil penuh hanya untuk chip dan label, seperti stiker.
 - **Tombol utama "stempel".** Bayangan keras 4px yang turun saat ditekan, hanya di tombol utama. Alasannya: rasa menekan stempel, satu gestur taktil.
 - **Gerak.** MOTION 3 dipilih pemilik repo (Desember 2026). Setiap gerak punya alasan:

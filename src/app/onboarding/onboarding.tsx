@@ -7,7 +7,7 @@ import { updateProfile } from "@/actions/settings";
 import { Mascot } from "@/components/mascot";
 import { Button, Input } from "@/components/ui";
 import { celebrate } from "@/lib/fx";
-import { THEMES } from "@/lib/themes";
+import { swatches, THEMES } from "@/lib/themes";
 import type { ThemeId } from "@/lib/types";
 import { THEME_ICONS } from "@/lib/icons";
 
@@ -148,7 +148,7 @@ export function Onboarding({ initialName, birthday }: { initialName: string; bir
                     style={{ background: t.light.bg }}
                   >
                     <div className="flex gap-1">
-                      {[t.light.primary, t.light.accent, t.light.pet].map((c) => (
+                      {swatches(t).map((c) => (
                         <span
                           key={c}
                           className="h-5 w-5 rounded-full border border-black/10"

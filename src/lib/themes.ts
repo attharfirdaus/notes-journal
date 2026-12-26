@@ -10,7 +10,16 @@ type Palette = {
   primaryInk: string;
   /** Light mode only: the primary hue darkened to 4.5:1 on bg, soft and card. */
   primaryText?: string;
+  /** The companion: a contrasting hue for the journal side of the app. */
+  second: string;
+  /** Paper tinted with the companion, for tiles and selected chips. */
+  secondSoft: string;
+  /** Light mode only, like primaryText. Also 4.5:1 on secondSoft. */
+  secondText?: string;
+  /** The warm light: tape, flames, and the notes side of the app. */
   accent: string;
+  accentSoft: string;
+  accentText?: string;
   line: string;
   pet: string;
   petDark: string;
@@ -21,6 +30,7 @@ export type Theme = { id: ThemeId; name: string; light: Palette; dark: Palette }
 
 export const THEMES: Theme[] = [
   {
+    // Orange stays in charge; a clear morning sky cools it and sunflower lights it.
     id: "sunny",
     name: "Sunny Pastel",
     light: {
@@ -32,7 +42,12 @@ export const THEMES: Theme[] = [
       primary: "#FF8A3D",
       primaryText: "#A84A0B",
       primaryInk: "#2B1A0E",
+      second: "#4FA3D9",
+      secondSoft: "#DCEEFA",
+      secondText: "#1F5F8C",
       accent: "#FFD166",
+      accentSoft: "#FFF0BF",
+      accentText: "#7A5600",
       line: "#F1E1BD",
       pet: "#E39B5C",
       petDark: "#A8652E",
@@ -46,7 +61,10 @@ export const THEMES: Theme[] = [
       inkSoft: "#D2BFA0",
       primary: "#FFA25C",
       primaryInk: "#1F1408",
+      second: "#7CC4F0",
+      secondSoft: "#1D3240",
       accent: "#FFD166",
+      accentSoft: "#40341A",
       line: "#4A3D2C",
       pet: "#E39B5C",
       petDark: "#A8652E",
@@ -54,6 +72,7 @@ export const THEMES: Theme[] = [
     },
   },
   {
+    // Blue stays in charge; coral is its warm opposite and sand is the shore.
     id: "ocean",
     name: "Ocean Breeze",
     light: {
@@ -65,7 +84,12 @@ export const THEMES: Theme[] = [
       primary: "#38BDF8",
       primaryText: "#0B6796",
       primaryInk: "#08243A",
-      accent: "#FF9F9F",
+      second: "#FF8A73",
+      secondSoft: "#FFE3DC",
+      secondText: "#A63A24",
+      accent: "#FFD27A",
+      accentSoft: "#FFF1D0",
+      accentText: "#7A5410",
       line: "#CBE3F5",
       pet: "#7AAFE0",
       petDark: "#3F76AB",
@@ -79,7 +103,10 @@ export const THEMES: Theme[] = [
       inkSoft: "#A3BED8",
       primary: "#4CC9FF",
       primaryInk: "#061828",
-      accent: "#FF9F9F",
+      second: "#FF9E8A",
+      secondSoft: "#43262A",
+      accent: "#FFD88F",
+      accentSoft: "#3A3428",
       line: "#22405C",
       pet: "#7AAFE0",
       petDark: "#3F76AB",
@@ -87,6 +114,7 @@ export const THEMES: Theme[] = [
     },
   },
   {
+    // Green stays in charge; wild berries break it up and honey warms it.
     id: "forest",
     name: "Forest Cozy",
     light: {
@@ -98,7 +126,12 @@ export const THEMES: Theme[] = [
       primary: "#5DBB63",
       primaryText: "#2B6E31",
       primaryInk: "#0D210F",
-      accent: "#F4C06A",
+      second: "#E07A9B",
+      secondSoft: "#FBE0E8",
+      secondText: "#A12F56",
+      accent: "#F0B24A",
+      accentSoft: "#FBEBC9",
+      accentText: "#80520A",
       line: "#D0E2C4",
       pet: "#C98B5A",
       petDark: "#8C5A33",
@@ -112,7 +145,10 @@ export const THEMES: Theme[] = [
       inkSoft: "#A9C2AC",
       primary: "#74D17A",
       primaryInk: "#0B170C",
+      second: "#F09AB5",
+      secondSoft: "#3E222C",
       accent: "#F4C06A",
+      accentSoft: "#3A3019",
       line: "#2C4230",
       pet: "#C98B5A",
       petDark: "#8C5A33",
@@ -120,6 +156,7 @@ export const THEMES: Theme[] = [
     },
   },
   {
+    // Pink stays in charge; aqua is its fresh opposite and lemon is the wrapper.
     id: "candy",
     name: "Candy Pop",
     light: {
@@ -131,7 +168,12 @@ export const THEMES: Theme[] = [
       primary: "#FF6FB5",
       primaryText: "#B3125F",
       primaryInk: "#34061F",
-      accent: "#7FE3F7",
+      second: "#4CCFE6",
+      secondSoft: "#D5F5FA",
+      secondText: "#0B6473",
+      accent: "#FFD84D",
+      accentSoft: "#FFF3BF",
+      accentText: "#735600",
       line: "#F6CBE0",
       pet: "#F29BC0",
       petDark: "#C25D8A",
@@ -145,7 +187,10 @@ export const THEMES: Theme[] = [
       inkSoft: "#DBA9C6",
       primary: "#FF85C2",
       primaryInk: "#240A18",
-      accent: "#7FE3F7",
+      second: "#7FE3F7",
+      secondSoft: "#17343F",
+      accent: "#FFE07A",
+      accentSoft: "#3E3420",
       line: "#4F2A43",
       pet: "#F29BC0",
       petDark: "#C25D8A",
@@ -153,6 +198,7 @@ export const THEMES: Theme[] = [
     },
   },
   {
+    // Violet stays in charge; an aurora glows against it and the moon is gold.
     id: "midnight",
     name: "Midnight Dream",
     light: {
@@ -164,7 +210,12 @@ export const THEMES: Theme[] = [
       primary: "#8B7CF6",
       primaryText: "#5340C4",
       primaryInk: "#120E33",
-      accent: "#5EEAD4",
+      second: "#3FD3BC",
+      secondSoft: "#D3F7F0",
+      secondText: "#0B6658",
+      accent: "#FFC75F",
+      accentSoft: "#FFEFCB",
+      accentText: "#7D5200",
       line: "#D6D2FA",
       pet: "#9D8CF0",
       petDark: "#6552C4",
@@ -178,7 +229,10 @@ export const THEMES: Theme[] = [
       inkSoft: "#ACA7DB",
       primary: "#A594FF",
       primaryInk: "#0E0B24",
-      accent: "#5EEAD4",
+      second: "#5EEAD4",
+      secondSoft: "#123640",
+      accent: "#FFD58A",
+      accentSoft: "#352B33",
       line: "#2E2863",
       pet: "#9D8CF0",
       petDark: "#6552C4",
@@ -210,7 +264,12 @@ function vars(p: Palette, dark: boolean): string {
     `--primary-text:${p.primaryText ?? p.primary}`,
     `--danger:${dark ? "#FF9B91" : "#B3261E"}`,
     `--danger-ink:${dark ? "#3A0B07" : "#FFFFFF"}`,
+    `--second:${p.second}`,
+    `--second-soft:${p.secondSoft}`,
+    `--second-text:${p.secondText ?? p.second}`,
     `--accent:${p.accent}`,
+    `--accent-soft:${p.accentSoft}`,
+    `--accent-text:${p.accentText ?? p.accent}`,
     `--line:${p.line}`,
     `--pet:${p.pet}`,
     `--pet-dark:${p.petDark}`,
@@ -229,6 +288,11 @@ export function themeCss(): string {
       `@media (prefers-color-scheme: dark){[data-theme="${t.id}"][data-mode="system"]{${dark};color-scheme:dark}}`,
     ].join("\n");
   }).join("\n");
+}
+
+/** The dots that stand for a theme in the pickers. */
+export function swatches(t: Theme): string[] {
+  return [t.light.primary, t.light.second, t.light.accent, t.dark.bg];
 }
 
 export function themeById(id: string): Theme {

@@ -3,15 +3,17 @@
 import { usePathname } from "next/navigation";
 import { useState, ViewTransition, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
+import { toneFor } from "@/lib/tones";
 import { Button } from "./ui";
 
 const DIRECTION = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "page" };
 
 /** Turns the page on every route change. Search params (filters, months) don't count as a new page. */
 export function PageTransition({ children }: { children: ReactNode }) {
+  const path = usePathname();
   return (
-    <ViewTransition key={usePathname()} enter={DIRECTION} exit={DIRECTION} default="none">
-      <div>{children}</div>
+    <ViewTransition key={path} enter={DIRECTION} exit={DIRECTION} default="none">
+      <div data-tone={toneFor(path)}>{children}</div>
     </ViewTransition>
   );
 }

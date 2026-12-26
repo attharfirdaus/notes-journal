@@ -12,6 +12,9 @@ function seeded(n: number) {
   return Math.round((x - Math.floor(x)) * 1000) / 1000;
 }
 
+// Three in five keep the theme's own color, the companions share the rest.
+const TINTS = ["--primary", "--second", "--primary", "--accent", "--primary"];
+
 export function VibeBackground({ vibe }: { vibe: Vibe }) {
   const particles = useMemo(() => {
     const count = vibe === "rain" ? 40 : vibe === "stars" ? 36 : 16;
@@ -30,6 +33,7 @@ export function VibeBackground({ vibe }: { vibe: Vibe }) {
   return (
     <div className="vibe-layer" aria-hidden>
       {particles.map((p, i) => {
+        const tint = `var(${TINTS[i % TINTS.length]})`;
         const base = {
           left: `${p.left}%`,
           animationDelay: `-${p.delay}s`,
@@ -47,8 +51,8 @@ export function VibeBackground({ vibe }: { vibe: Vibe }) {
                   ...vars,
                   width: 18 + p.size * 26,
                   height: 18 + p.size * 26,
-                  borderColor: "color-mix(in oklab, var(--primary) 45%, transparent)",
-                  background: "color-mix(in oklab, var(--primary) 10%, transparent)",
+                  borderColor: `color-mix(in oklab, ${tint} 45%, transparent)`,
+                  background: `color-mix(in oklab, ${tint} 10%, transparent)`,
                   animationName: "vibe-rise",
                   animationTimingFunction: "linear",
                   animationIterationCount: "infinite",
@@ -63,7 +67,7 @@ export function VibeBackground({ vibe }: { vibe: Vibe }) {
                 style={{
                   ...base,
                   ...vars,
-                  color: "var(--primary)",
+                  color: tint,
                   opacity: 0.55,
                   animationName: "vibe-fall",
                   animationTimingFunction: "linear",
@@ -83,8 +87,8 @@ export function VibeBackground({ vibe }: { vibe: Vibe }) {
                   top: `${p.top}%`,
                   width: 2 + p.size * 3,
                   height: 2 + p.size * 3,
-                  background: i % 4 === 0 ? "var(--accent)" : "var(--primary)",
-                  boxShadow: "0 0 8px var(--primary)",
+                  background: tint,
+                  boxShadow: `0 0 8px ${tint}`,
                   animation: `vibe-twinkle ${2 + p.size * 3}s ${-p.delay}s ease-in-out infinite`,
                 }}
               />
@@ -100,7 +104,7 @@ export function VibeBackground({ vibe }: { vibe: Vibe }) {
                   height: 18 + p.size * 14,
                   borderRadius: 2,
                   background:
-                    "linear-gradient(to bottom, transparent, color-mix(in oklab, var(--primary) 50%, transparent))",
+                    `linear-gradient(to bottom, transparent, color-mix(in oklab, ${tint} 50%, transparent))`,
                   animationName: "vibe-rain",
                   animationTimingFunction: "linear",
                   animationIterationCount: "infinite",

@@ -425,7 +425,7 @@ export function NoteEditor(props: Props) {
               onClick={() => patchNote({ icon: key })}
               className={clsx(
                 "flex items-center justify-center rounded-paper p-2 transition hover:scale-110",
-                note.icon === key ? "bg-primary/30 text-ink" : "text-ink-soft",
+                note.icon === key ? "bg-tone-soft text-ink" : "text-ink-soft",
               )}
               aria-label={key.replace(/-/g, " ")}
               title={key.replace(/-/g, " ")}
@@ -958,7 +958,7 @@ function PushNudge({ hasDue }: { hasDue: boolean }) {
       animate={{ opacity: 1, y: 0 }}
       className="mt-4 flex items-center gap-3 rounded-paper border border-line bg-card p-3"
     >
-      <BellRing size={22} className="shrink-0 text-primary-text" aria-hidden />
+      <BellRing size={22} className="shrink-0 text-tone-text" aria-hidden />
       <p className="flex-1 text-sm font-semibold">Want a ping before deadlines, even when Keepsake is closed?</p>
       <Button size="sm" onClick={push.subscribe} loading={push.busy}>
         Turn on

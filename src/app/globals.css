@@ -17,6 +17,11 @@
   /* Boundary of a control (3:1 against the paper), stronger than the decorative --line. */
   --color-edge: color-mix(in oklab, var(--ink) 55%, var(--card));
   --color-accent: var(--accent);
+  --color-second: var(--second);
+  /* The color of the area you are in, see lib/tones.ts. */
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-text: var(--tone-text);
   --color-line: var(--line);
   --font-sans: var(--font-body), ui-rounded, system-ui, sans-serif;
   --font-display: var(--font-display-face), Georgia, serif;
@@ -31,6 +36,23 @@
 
 html {
   background: var(--bg);
+}
+
+:root,
+[data-tone="primary"] {
+  --tone: var(--primary);
+  --tone-soft: var(--soft);
+  --tone-text: var(--primary-text);
+}
+[data-tone="second"] {
+  --tone: var(--second);
+  --tone-soft: var(--second-soft);
+  --tone-text: var(--second-text);
+}
+[data-tone="accent"] {
+  --tone: var(--accent);
+  --tone-soft: var(--accent-soft);
+  --tone-text: var(--accent-text);
 }
 
 body {
@@ -79,7 +101,7 @@ select {
 }
 
 /* ── Scrapbook pieces ─────────────────────────────────── */
-/* A strip of washi tape holding a piece of paper to the page. One per screen. */
+/* A strip of washi tape holding a piece of paper to the page, striped in both companion colors. One per screen. */
 .tape {
   position: relative;
 }
@@ -92,7 +114,11 @@ select {
   height: 22px;
   translate: -50% 0;
   rotate: -2deg;
-  background: color-mix(in oklab, var(--accent) 72%, transparent);
+  background: repeating-linear-gradient(
+    115deg,
+    color-mix(in oklab, var(--accent) 80%, transparent) 0 9px,
+    color-mix(in oklab, var(--second) 75%, transparent) 9px 13px
+  );
   border-inline: 1px dashed color-mix(in oklab, var(--ink) 18%, transparent);
   pointer-events: none;
 }

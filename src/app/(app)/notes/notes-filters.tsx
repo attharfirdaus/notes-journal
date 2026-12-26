@@ -52,7 +52,7 @@ export function NotesFilters({ categories, value }: { categories: Category[]; va
         <button
           type="button"
           onClick={() => set("category", "")}
-          className={`shrink-0 rounded-full border pointer-coarse:min-h-11 px-3 py-1 text-sm font-bold ${!value.category ? "border-primary-text bg-primary/25" : "border-line bg-card"}`}
+          className={`shrink-0 rounded-full border pointer-coarse:min-h-11 px-3 py-1 text-sm font-bold ${!value.category ? "border-tone-text bg-tone-soft" : "border-line bg-card"}`}
         >
           {pending && pressed === "category" ? <Spinner className="h-3.5! w-3.5! align-[-3px]" /> : "All"}
         </button>

@@ -21,6 +21,19 @@ describe("theme contrast (WCAG AA)", () => {
         expect(contrast(p.inkSoft, p.card)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(p.inkSoft, p.bg)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(p.primaryInk, p.primary)).toBeGreaterThanOrEqual(4.5);
+        // Colored text and icons, on every paper they can sit on, and ink on the tinted papers.
+        const tones = [
+          [p.primaryText ?? p.primary, p.soft],
+          [p.secondText ?? p.second, p.secondSoft],
+          [p.accentText ?? p.accent, p.accentSoft],
+        ];
+        for (const [text, tint] of tones) {
+          for (const paper of [p.bg, p.soft, p.card, tint]) {
+            expect(contrast(text, paper), `${text} on ${paper}`).toBeGreaterThanOrEqual(4.5);
+          }
+          expect(contrast(p.ink, tint), `ink on ${tint}`).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(p.inkSoft, tint), `inkSoft on ${tint}`).toBeGreaterThanOrEqual(4.5);
+        }
       });
     }
   }

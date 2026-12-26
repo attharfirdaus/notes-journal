@@ -102,7 +102,7 @@ export function PetCorner({
         </div>
         {stage.next ? (
           <>
-            <ProgressBar value={stage.progress} className="mt-2 h-2.5" color="var(--pet)" />
+            <ProgressBar value={stage.progress} className="mt-2 h-2.5" color="var(--second)" />
             <p className="mt-1 text-xs text-ink-soft">
               {stage.stage === "acorn"
                 ? stage.blurb

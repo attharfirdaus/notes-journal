@@ -54,8 +54,8 @@ const DEFAULTS: Durations = { focus: 25, short: 5, long: 15 };
 const SETTINGS_KEY = "tb-focus-settings";
 const MODE_META: Record<Mode, { label: string; color: string; line: string }> = {
   focus: { label: "Focus", color: "var(--primary)", line: "Deep breath. One thing at a time." },
-  short: { label: "Short break", color: "var(--accent)", line: "Stretch, sip some water, look outside." },
-  long: { label: "Long break", color: "var(--pet)", line: "You earned a proper rest!" },
+  short: { label: "Short break", color: "var(--second)", line: "Stretch, sip some water, look outside." },
+  long: { label: "Long break", color: "var(--accent)", line: "You earned a proper rest!" },
 };
 
 function fmt(ms: number) {
@@ -318,7 +318,7 @@ export function FocusTimer({
 
         <p className="mt-4 text-center text-sm text-ink-soft">{MODE_META[mode].line}</p>
 
-        <div className="mt-5 w-full rounded-paper bg-soft p-3">
+        <div data-tone="accent" className="mt-5 w-full rounded-paper bg-tone-soft p-3">
           {in3d && place ? (
             <SceneBoundary fallback={flatTrip}>
               <div className="relative mb-3 h-56 overflow-hidden rounded-paper sm:h-64">
@@ -392,7 +392,7 @@ export function FocusTimer({
                   step={0.05}
                   value={volumes[l.id]}
                   onChange={(e) => setVolume(l.id, Number(e.target.value))}
-                  className="flex-1 accent-[var(--primary)] pointer-coarse:h-11"
+                  className="flex-1 accent-[var(--second)] pointer-coarse:h-11"
                   aria-label={`${l.label} volume`}
                 />
               </label>

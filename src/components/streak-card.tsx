@@ -11,7 +11,7 @@ export function flameSize(streak: number) {
 export function StreakCard({ streak }: { streak: StreakInfo }) {
   const next = MILESTONES.find((m) => m > streak.current);
   return (
-    <div className="flex items-center gap-4 rounded-paper border border-line bg-card p-4">
+    <div data-tone="accent" className="flex items-center gap-4 rounded-paper border border-tone-text/25 bg-tone-soft p-4">
       <div className="flex h-16 w-16 shrink-0 items-center justify-center">
         <Flame
           size={Math.round(35 * flameSize(streak.current))}

@@ -24,15 +24,16 @@ import { Button, Chip, Input, Modal, Segmented, Switch } from "@/components/ui";
 import { isIos, isStandalone, usePush } from "@/components/push";
 import { useToast } from "@/components/toast";
 import { REMINDER_PRESETS } from "@/lib/note-meta";
-import { THEMES, VIBES } from "@/lib/themes";
+import { swatches, THEMES, VIBES } from "@/lib/themes";
+import type { Tone } from "@/lib/tones";
 import type { ColorMode, Profile } from "@/lib/types";
 import { THEME_ICONS, VIBE_ICONS } from "@/lib/icons";
 
-function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: ReactNode }) {
+function Section({ title, icon: Icon, tone, children }: { title: string; icon: LucideIcon; tone?: Tone; children: ReactNode }) {
   return (
     <section className="rounded-paper border border-line bg-card p-5">
       <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-bold">
-        <span className="inline-flex rounded-paper bg-soft p-1.5 text-primary-text">
+        <span data-tone={tone} className="inline-flex rounded-paper bg-tone-soft p-1.5 text-tone-text">
           <Icon size={18} strokeWidth={2.5} aria-hidden />
         </span>
         {title}
@@ -123,7 +124,7 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
         </label>
       </Section>
 
-      <Section title="Look & feel" icon={Palette}>
+      <Section title="Look & feel" icon={Palette} tone="second">
         <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
           {THEMES.map((t) => (
             <button
@@ -138,7 +139,7 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
               style={{ background: t.light.bg }}
             >
               <div className="flex gap-1">
-                {[t.light.primary, t.light.accent, t.light.pet, t.dark.bg].map((c) => (
+                {swatches(t).map((c) => (
                   <span key={c} className="h-5 w-5 rounded-full border border-black/10" style={{ background: c }} />
                 ))}
               </div>
@@ -214,7 +215,7 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
         />
       </Section>
 
-      <Section title="Reminders" icon={AlarmClock}>
+      <Section title="Reminders" icon={AlarmClock} tone="accent">
         <div>
           <span className="mb-1.5 block text-sm font-bold text-ink-soft">For tasks with a deadline, remind me…</span>
           <div className="flex flex-wrap gap-1.5">

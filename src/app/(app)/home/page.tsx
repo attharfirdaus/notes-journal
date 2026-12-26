@@ -115,9 +115,10 @@ export default async function HomePage() {
           <StreakCard streak={streak} />
           <Link
             href="/journal/today"
-            className="flex items-center gap-3 rounded-paper border border-line lift bg-card p-4 transition hover:border-edge"
+            data-tone="second"
+            className="flex items-center gap-3 rounded-paper border border-tone-text/25 lift bg-tone-soft p-4 transition hover:border-edge"
           >
-            <span className="inline-flex rounded-paper bg-soft p-2.5 text-primary-text">
+            <span className="inline-flex rounded-paper bg-card p-2.5 text-tone-text">
               {todayMood ? <todayMood.Icon size={24} aria-hidden /> : <UI.journal size={24} aria-hidden />}
             </span>
             <span>

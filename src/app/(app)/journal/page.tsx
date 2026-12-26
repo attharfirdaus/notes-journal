@@ -64,7 +64,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
               href={href}
               className="flex min-h-12 items-center justify-center gap-2 rounded-paper border border-line lift bg-card px-3 py-2 font-bold transition hover:border-edge"
             >
-              <Icon size={18} className="shrink-0 text-primary-text" aria-hidden /> {label}
+              <Icon size={18} className="shrink-0 text-tone-text" aria-hidden /> {label}
             </Link>
           ))}
         </div>
@@ -129,7 +129,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
                     {e.feelings.length ? (
                       <span className="mt-1.5 flex flex-wrap gap-1">
                         {e.feelings.map((f) => (
-                          <span key={f} className="rounded-full bg-soft px-2 py-0.5 text-xs font-bold">
+                          <span key={f} className="rounded-full bg-tone-soft px-2 py-0.5 text-xs font-bold">
                             {f}
                           </span>
                         ))}

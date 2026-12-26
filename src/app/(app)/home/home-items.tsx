@@ -61,7 +61,7 @@ export function HomeItems({ items: initial }: { items: HomeItem[] }) {
         return (
           <section key={s.key}>
             <h2 className="mb-2 flex items-center gap-2 font-display text-xl font-bold">
-              <s.Icon size={20} aria-hidden /> {s.title}{" "}
+              <s.Icon data-tone="accent" size={20} className="text-tone-text" aria-hidden /> {s.title}{" "}
               <span className="text-base font-normal text-ink-soft">({list.length})</span>
             </h2>
             <ul className="space-y-2">

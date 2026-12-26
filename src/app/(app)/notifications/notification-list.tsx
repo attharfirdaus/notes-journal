@@ -12,6 +12,7 @@ import { relativeFromNow } from "@/lib/time";
 import type { AppNotification } from "@/lib/types";
 
 const KIND_ICON = { reminder: AlarmClock, capsule: Mail, nudge: BookHeart, system: Squirrel } as const;
+const KIND_TONE = { reminder: "accent", capsule: "second", nudge: "second", system: "primary" } as const;
 
 export function NotificationList({ initial }: { initial: AppNotification[] }) {
   const router = useRouter();
@@ -83,7 +84,7 @@ export function NotificationList({ initial }: { initial: AppNotification[] }) {
                 {(() => {
                   const I = KIND_ICON[n.kind];
                   return (
-                    <span className="inline-flex shrink-0 rounded-paper bg-soft p-2 text-primary-text">
+                    <span data-tone={KIND_TONE[n.kind]} className="inline-flex shrink-0 rounded-paper bg-tone-soft p-2 text-tone-text">
                       {pending && opening === n.id ? <Spinner className="h-[18px] w-[18px]" /> : <I size={18} strokeWidth={2.5} aria-hidden />}
                     </span>
                   );

@@ -17,19 +17,17 @@ import { useFormStatus } from "react-dom";
 import { useRun } from "@/lib/use-run";
 import { Icon, type IconName } from "@/lib/icons";
 
-type Variant = "primary" | "soft" | "ghost" | "danger" | "accent";
+type Variant = "primary" | "soft" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variantClass: Record<Variant, string> = {
   primary: "bg-primary text-primary-ink btn-pop",
-  accent: "bg-accent text-ink btn-pop",
   soft: "bg-soft text-ink hover:brightness-95",
   ghost: "bg-transparent text-ink hover:bg-soft",
   danger: "bg-danger text-danger-ink btn-pop",
 };
 const spinnerClass: Record<Variant, string> = {
   primary: "text-primary-ink",
-  accent: "text-ink",
   soft: "text-ink",
   ghost: "text-ink",
   danger: "text-danger-ink",
@@ -190,7 +188,7 @@ export function Chip({
       style={style}
       className={clsx(
         "inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-0.5 text-[13px] font-bold text-ink transition",
-        !color && (active ? "border-primary-text bg-primary/25" : "border-line bg-soft"),
+        !color && (active ? "border-tone-text bg-tone-soft" : "border-line bg-soft"),
         onClick && "hover:border-edge pointer-coarse:min-h-11 pointer-coarse:px-3.5",
         className,
       )}
@@ -411,7 +409,9 @@ export function PageHeader({
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 className="flex items-center gap-2.5 font-display text-3xl font-bold tracking-tight">
         {icon ? (
-          <Icon name={icon} size={26} strokeWidth={2.25} className="stamp text-primary-text" aria-hidden />
+          <span className="stamp inline-flex rounded-paper bg-tone-soft p-2 text-tone-text">
+            <Icon name={icon} size={24} strokeWidth={2.25} aria-hidden />
+          </span>
         ) : null}
         {title}
       </h1>
