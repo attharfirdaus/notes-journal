@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { ViewTransition } from "react";
 import {
   CapsulesSkeleton, CategoriesSkeleton, FocusSkeleton, HomeSkeleton, JournalEntrySkeleton,
   JournalSkeleton, NoteDetailSkeleton, NotesSkeleton, NotificationsSkeleton, PageSkeleton,
@@ -17,7 +18,7 @@ import {
 //
 // The router commits the new URL before showing the fallback, so the pathname
 // tells us which skeleton to draw.
-const ROUTES: [RegExp, (props: { slug?: string }) => React.ReactElement][] = [
+const ROUTES: [RegExp, () => React.ReactElement][] = [
   [/^\/home$/, HomeSkeleton],
   [/^\/notes$/, NotesSkeleton],
   [/^\/notes\/[^/]+$/, NoteDetailSkeleton],
@@ -35,5 +36,12 @@ const ROUTES: [RegExp, (props: { slug?: string }) => React.ReactElement][] = [
 export default function Loading() {
   const pathname = usePathname();
   const Skeleton = ROUTES.find(([re]) => re.test(pathname))?.[1] ?? PageSkeleton;
-  return <Skeleton slug={pathname.split("/").at(-1)} />;
+  // The placeholder fades off content that already lies in the same place.
+  return (
+    <ViewTransition exit="placeholder" default="none">
+      <div>
+        <Skeleton />
+      </div>
+    </ViewTransition>
+  );
 }

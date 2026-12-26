@@ -4,6 +4,7 @@ import clsx from "clsx";
 import NextLink, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
+import { turnTo } from "./page-motion";
 import { Spinner } from "./ui";
 
 /** Sits on top of the link, so it never moves what is around it. */
@@ -19,15 +20,13 @@ function Pending() {
   ) : null;
 }
 
-const depth = (path: string) => path.split(/[?#]/)[0].split("/").filter(Boolean).length;
-
 /** next/link that shows a spinner while the next page is on its way, and knows which way that page lies. */
 export default function Link({ className, children, ...rest }: ComponentProps<typeof NextLink>) {
-  const steps = depth(String(rest.href)) - depth(usePathname());
+  const path = usePathname();
   return (
     <NextLink
       className={clsx("relative", className)}
-      transitionTypes={steps ? [steps > 0 ? "nav-forward" : "nav-back"] : undefined}
+      transitionTypes={turnTo(path, String(rest.href))}
       {...rest}
     >
       {children}

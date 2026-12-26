@@ -25,8 +25,8 @@ Design Read: aplikasi catatan dan jurnal pribadi untuk pengguna perorangan, deng
 - **Bentuk.** Kertas 6px (kartu, input, modal). Tombol 10px. Pil penuh hanya untuk chip dan label, seperti stiker.
 - **Tombol utama "stempel".** Bayangan keras 4px yang turun saat ditekan, hanya di tombol utama. Alasannya: rasa menekan stempel, satu gestur taktil.
 - **Gerak.** MOTION 3 dipilih pemilik repo (Desember 2026). Setiap gerak punya alasan:
-  - Ganti halaman bergeser ke kiri saat masuk lebih dalam dan ke kanan saat kembali, supaya arah navigasi terasa. Kartu catatan dan halaman jurnal membesar menjadi halaman yang dibuka.
-  - Isi halaman muncul berurutan seperti ditempel satu per satu; bagian di bawah layar muncul saat digulir. Kartu jurnal dibagikan seperti kartu sungguhan, stiker ditekan ke kertas.
+  - Ganti halaman dibalik seperti lembar binder, dengan jilid di tepi sidebar (di HP: tepi kiri layar). Urutannya mengikuti menu: maju, lembar lama terayun pergi dan lembar baru sudah ada di bawahnya; mundur, lembar baru terayun masuk di atas yang lama. Lembar selalu buram, jadi dua halaman tidak pernah terlihat saling tembus.
+  - Isi halaman pertama yang dibuka muncul berurutan seperti ditempel satu per satu; halaman hasil dibalik langsung utuh, supaya tidak ada dua animasi sekaligus; bagian di bawah layar muncul saat digulir. Kartu jurnal dibagikan seperti kartu sungguhan, stiker ditekan ke kertas.
   - Gerak terus-menerus hanya untuk benda buku tempel dan tokoh: stiker, maskot, api streak, kapsul yang siap dibuka, ikon keadaan kosong, dan lingkaran timer yang bernapas.
   - Semua berhenti lewat "Reduce motion" di Settings, setelan sistem, atau tombol "Pause animations" di halaman depan. Teks yang sedang ditulis pengguna tidak pernah bergerak.
   - Perjalanan maskot di Focus adalah buku pop-up 3D: pohon berdiri saat didekati dan terlipat setelah lewat. Semua bentuk dibuat dari kode dengan warna tema, tanpa berkas model. Tanpa WebGL atau dengan "Reduce motion", yang tampil adalah jalur 2D.

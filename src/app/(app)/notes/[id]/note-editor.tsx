@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
 import Link from "@/components/link";
-import { Morph } from "@/components/page-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
@@ -229,7 +228,6 @@ export function NoteEditor(props: Props) {
         </div>
       </div>
 
-      <Morph name={`note-${note.id}`}>
       <motion.section
         layout
         className="rounded-paper border border-line p-5"
@@ -311,7 +309,6 @@ export function NoteEditor(props: Props) {
           </div>
         ) : null}
       </motion.section>
-      </Morph>
 
       {showDue ? <PushNudge hasDue={items.some((i) => i.due_at)} /> : null}
 
@@ -467,7 +464,7 @@ export function NoteEditor(props: Props) {
               const res = await deleteNote(note.id);
               if (!res.ok) return toast({ icon: TriangleAlert, title: "Couldn't delete", body: res.error });
               toast({ icon: Trash2, title: "Note deleted" });
-              router.push("/notes", { transitionTypes: ["nav-back"] });
+              router.push("/notes", { transitionTypes: ["turn-back"] });
             }
             }
           >

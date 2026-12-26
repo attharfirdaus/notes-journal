@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "@/components/link";
-import { Morph } from "@/components/page-motion";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, PenLine } from "lucide-react";
 import { moodInfo } from "@/lib/journal";
@@ -71,11 +70,9 @@ export function JournalCalendar({
           return future ? (
             <div key={date} style={wave}>{cell}</div>
           ) : (
-            <Morph key={date} name={`day-${date}`}>
-              <Link href={`/journal/${date}`} aria-label={`Journal for ${date}`} style={wave}>
-                {cell}
-              </Link>
-            </Morph>
+            <Link key={date} href={`/journal/${date}`} aria-label={`Journal for ${date}`} style={wave}>
+              {cell}
+            </Link>
           );
         })}
       </div>

@@ -17,6 +17,7 @@ import {
   Tags,
   Timer,
 } from "lucide-react";
+import { turnTo } from "./page-motion";
 import { NotificationBell, useNotificationPoller } from "./notification-bell";
 import { toneFor } from "@/lib/tones";
 import { ServiceWorker } from "./service-worker";
@@ -81,6 +82,7 @@ export function AppNav() {
             <Link
               key={item.href}
               href={item.href}
+              transitionTypes={turnTo(path, item.href)}
               data-tone={toneFor(item.href)}
               className={clsx(
                 "relative flex items-center gap-3 rounded-paper px-3 py-2.5 font-bold transition",
@@ -132,6 +134,7 @@ export function AppNav() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  transitionTypes={turnTo(path, item.href)}
                   data-tone={toneFor(item.href)}
                   className={clsx(
                     "relative flex w-16 flex-col items-center gap-0.5 rounded-paper py-1.5 text-[11px] font-bold",
@@ -182,6 +185,7 @@ export function AppNav() {
                         <Link
                           href={item.href}
                           onClick={() => setMoreOpen(false)}
+                          transitionTypes={turnTo(path, item.href)}
                           data-tone={toneFor(item.href)}
                           className={clsx(
                             "flex items-center gap-3 rounded-paper px-3 py-2.5 font-bold",

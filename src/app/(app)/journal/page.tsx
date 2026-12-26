@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { Morph } from "@/components/page-motion";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
 import { cardPreview, isCardKey } from "@/lib/cards";
@@ -94,7 +93,6 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
             const m = moodInfo(e.mood);
             return (
               <li key={e.id}>
-                <Morph name={`day-${e.entry_date}`}>
                 <Link
                   href={`/journal/${e.entry_date}`}
                   className="flex gap-3 rounded-paper border border-line lift bg-card p-4 transition hover:border-edge"
@@ -138,7 +136,6 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
                   </span>
                   {isCardKey(e.card) && e.card_data?.done ? <Sticker card={e.card} size={48} className="shrink-0 rotate-6" /> : null}
                 </Link>
-                </Morph>
               </li>
             );
           })}

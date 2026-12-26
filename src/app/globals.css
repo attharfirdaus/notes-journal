@@ -325,16 +325,30 @@ a[href]:active {
 ::view-transition-group(sidebar), ::view-transition-group(top-bar), ::view-transition-group(tab-bar), ::view-transition-group(toasts) { animation: none; z-index: 10; }
 ::view-transition-old(sidebar), ::view-transition-old(top-bar), ::view-transition-old(tab-bar), ::view-transition-old(toasts) { display: none; }
 ::view-transition-new(sidebar), ::view-transition-new(top-bar), ::view-transition-new(tab-bar), ::view-transition-new(toasts) { animation: none; }
-@keyframes page-in { from { opacity: 0; transform: translate(var(--from, 0), var(--drop, 0)); } }
-@keyframes page-out { to { opacity: 0; transform: translate(var(--to, 0), 0); } }
-::view-transition-old(.page), ::view-transition-old(.nav-forward), ::view-transition-old(.nav-back) { animation: page-out 140ms ease-in both; }
-::view-transition-new(.page), ::view-transition-new(.nav-forward), ::view-transition-new(.nav-back) { animation: page-in 280ms 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-::view-transition-new(.page) { --drop: 12px; }
-::view-transition-old(.nav-forward) { --to: -48px; }
-::view-transition-new(.nav-forward) { --from: 48px; }
-::view-transition-old(.nav-back) { --to: 48px; }
-::view-transition-new(.nav-back) { --from: -48px; }
-::view-transition-group(.morph) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Seen from right above the spine, so a leaf standing upright is only a line. React shrinks ::view-transition
+   to nothing, so the origin is in window units. The distance grows with it: a wide leaf never swings into the lens. */
+::view-transition { --spine: 0px; perspective: 260vw; perspective-origin: var(--spine) 50vh; }
+@media (min-width: 48rem) { ::view-transition { --spine: 15rem; } }
+/* The moving leaf is solid paper, so it hides what lies under it. While it still lies flat its paper fades in
+   (or, when it lands, out) over the decorated background, and the leaf under it is not shown at all. */
+@keyframes leaf-out { from { background: transparent; } 18% { background: var(--bg); } to { rotate: y -90deg; filter: brightness(0.82); } }
+@keyframes leaf-in { from { rotate: y -90deg; filter: brightness(0.82); } 82% { background: var(--bg); } to { background: transparent; } }
+@keyframes leaf-lit { from { opacity: 0; filter: brightness(0.88); } 17.9% { opacity: 0; } 18% { opacity: 1; } }
+@keyframes leaf-shaded { 82% { opacity: 1; } 82.1% { opacity: 0; } to { opacity: 0; filter: brightness(0.88); } }
+::view-transition-group(.leaf-out), ::view-transition-group(.leaf-in) {
+  z-index: 5;
+  background: var(--bg);
+  transform-origin: var(--spine) 0;
+  animation: leaf-out 560ms cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+::view-transition-group(.leaf-in) { animation-name: leaf-in; }
+::view-transition-group(.leaf-under) { animation: leaf-lit 560ms ease-out both; }
+:active-view-transition-type(turn-back)::view-transition-group(.leaf-under) { animation-name: leaf-shaded; }
+::view-transition-old(.leaf-out), ::view-transition-new(.leaf-in), ::view-transition-old(.leaf-under), ::view-transition-new(.leaf-under) { animation: none; }
+@keyframes fade-off { to { opacity: 0; } }
+::view-transition-old(.placeholder) { animation: fade-off 220ms ease-out both; }
+/* A turned page is already printed. Only the first page of a visit is pasted together piece by piece. */
+.turned .stagger > * { animation: none; }
 
 /* Honour both the OS setting and the in-app toggle. */
 @media (prefers-reduced-motion: reduce) {
